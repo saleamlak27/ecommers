@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Vistamaindora ET</string>
+    <string name="brand_tagline">Shop Local… Shop Smart… Live Better!</string>
+    <string name="welcome_amharic">እንኳን ደህና መጡ</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="search_placeholder">Search products…</string>
+    <string name="switch_landscape">Switch to Landscape</string>
+    <string name="switch_portrait">Switch to Portrait</string>
+    <string name="view_3d_shop">3D Shop</string>
+    <string name="view_catalog">Catalog</string>
+    <string name="footer_copyright">© 2026 Sakaalak dege™ · All Rights Reserved</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_aisles">Aisles</string>
+    <string name="nav_cart">Cart</string>
+    <string name="nav_favs">Favorites</string>
+    <string name="nav_more">Account</string>
+    <string name="nav_admin">Admin</string>
+</resources>

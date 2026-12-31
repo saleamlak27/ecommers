@@ -1,0 +1,156 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A supermarket product sold in Vistamaindora ET 3D and catalog views.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "English product name (1-120 chars)." },
+        "amharicName": { "type": "string", "description": "Amharic product label (0-120 chars)." },
+        "categoryId": {
+          "type": "string",
+          "enum": ["deals", "fruit", "cereal", "spice", "coffee", "trad", "elec", "fashion", "home", "books", "craft", "gift"],
+          "description": "Store aisle category identifier."
+        },
+        "price": { "type": "number", "description": "Current price in ETB." },
+        "oldPrice": { "type": "number", "description": "Original crossed-out price in ETB (0 if no discount)." },
+        "weightKg": { "type": "number", "description": "Product weight in kilograms." },
+        "stock": { "type": "integer", "description": "Available shelf inventory count." },
+        "modelType": { "type": "string", "description": "3D shelf model key." },
+        "description": { "type": "string", "description": "Optional short description (max 500 chars)." },
+        "active": { "type": "boolean", "description": "Whether the product is visible in the store." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["name", "amharicName", "categoryId", "price", "oldPrice", "weightKg", "stock", "modelType", "active", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Customer profile and contact record isolated per authenticated Google user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "email": { "type": "string", "description": "Verified Google account email." },
+        "displayName": { "type": "string", "description": "Customer full name." },
+        "phone": { "type": "string", "description": "Optional Ethiopian mobile number." },
+        "defaultArea": { "type": "string", "description": "Optional Addis Ababa subcity." },
+        "defaultStreet": { "type": "string", "description": "Optional street or landmark." },
+        "photoUrl": { "type": "string", "description": "Optional Google avatar URL." },
+        "role": { "type": "string", "enum": ["customer", "admin"], "description": "Account role (customers always create with 'customer')." },
+        "orderCount": { "type": "integer", "description": "Total placed orders count." },
+        "totalSpent": { "type": "number", "description": "Total ETB spent across placed orders." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "email", "displayName", "role", "orderCount", "totalSpent", "createdAt", "updatedAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "A single product line inside an authenticated user's shopping cart.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "description": "Product document identifier." },
+        "name": { "type": "string", "description": "Product English name." },
+        "amharicName": { "type": "string", "description": "Product Amharic name." },
+        "price": { "type": "number", "description": "Unit price in ETB." },
+        "weightKg": { "type": "number", "description": "Unit weight in kg." },
+        "quantity": { "type": "integer", "description": "Quantity (1-30)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["productId", "name", "amharicName", "price", "weightKg", "quantity", "createdAt", "updatedAt"]
+    },
+    "FavoriteItem": {
+      "title": "FavoriteItem",
+      "description": "A saved favorite product reference under a user.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "description": "Product document identifier." },
+        "name": { "type": "string", "description": "Product name." },
+        "price": { "type": "number", "description": "Snapshot price in ETB." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." }
+      },
+      "required": ["productId", "name", "price", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer checkout order tracked in both user orders tab and Admin panel.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "description": "Human-readable order code e.g. VM-123456." },
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "customerName": { "type": "string", "description": "Customer display name." },
+        "customerEmail": { "type": "string", "description": "Customer email." },
+        "customerPhone": { "type": "string", "description": "Customer contact phone." },
+        "deliveryType": { "type": "string", "enum": ["Pickup", "Home delivery"], "description": "Pickup or home delivery." },
+        "deliveryArea": { "type": "string", "description": "Addis Ababa subcity if home delivery." },
+        "deliveryStreet": { "type": "string", "description": "Street/landmark address if home delivery." },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["telebirr", "ethiopay", "chapa", "cbebirr", "amole", "paypal", "cash"],
+          "description": "Selected payment method."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["Pending", "Awaiting Gateway", "Authorized", "Paid", "Failed", "Refunded"],
+          "description": "Payment verification status."
+        },
+        "paymentReference": { "type": "string", "description": "Gateway reference or transaction ID." },
+        "subtotal": { "type": "number", "description": "Items subtotal in ETB." },
+        "deliveryFee": { "type": "number", "description": "Delivery fee in ETB." },
+        "total": { "type": "number", "description": "Grand total in ETB." },
+        "itemCount": { "type": "integer", "description": "Total number of items." },
+        "itemsSummary": { "type": "string", "description": "Formatted line-items summary (max 2000 chars)." },
+        "status": {
+          "type": "string",
+          "enum": ["Confirmed", "Packing", "On the way", "Ready at counter", "Delivered", "Cancelled"],
+          "description": "Fulfillment lifecycle status."
+        },
+        "trackingNote": { "type": "string", "description": "Optional note updated by admin." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": [
+        "orderNumber", "userId", "customerName", "customerEmail", "customerPhone",
+        "deliveryType", "deliveryArea", "deliveryStreet", "paymentMethod",
+        "paymentStatus", "paymentReference", "subtotal", "deliveryFee", "total",
+        "itemCount", "itemsSummary", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Elevated admin membership record (managed via Firebase console only).",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "Admin email." }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Store product catalog synced to the 3D shelves, catalog grid, and Admin dashboard."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Customer profile records isolated by userId (admin can list all customers)."
+    },
+    "/users/{userId}/cart/{cartItemId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "User's persistent shopping cart items."
+    },
+    "/users/{userId}/favorites/{productId}": {
+      "schema": { "$ref": "#/entities/FavoriteItem" },
+      "description": "User's saved favorite products."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders tracked by both the customer and the Admin panel."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Registry of additional admin UIDs."
+    }
+  }
+}

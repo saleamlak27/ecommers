@@ -1,0 +1,6 @@
+{
+  "name": "Vistamaindora ET",
+  "description": "3D Ethiopian supermarket Android app with Google Sign-In, Firebase Firestore, Ethiopian & PayPal checkout, portrait/landscape orientation switching, and admin panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

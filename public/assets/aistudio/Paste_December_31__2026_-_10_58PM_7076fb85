@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vistamaindora-ET-Store 3D</title>
+<meta name="claude:search" content="A demo 3D Ethiopian supermarket for phones. Push a shopping cart through the aisles, drop products into the basket, check out at the counter and choose pickup or home delivery. Payments are simulated.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#eef3ff;color:#10204a;font:14px/1.35 system-ui,"Noto Sans Ethiopic",sans-serif;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#gl{position:fixed;inset:0;touch-action:none;display:block}
+header{position:fixed;left:0;right:0;top:0;background:#0b4fc4;color:#fff;padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left));z-index:3}
+.brand{display:flex;align-items:center;gap:8px}
+.brand b{font-size:17px;flex:1;line-height:1.1}.brand b i{font-style:normal;color:#ffd51e}
+.brand small{display:block;font-size:10px;font-weight:500;font-style:italic}
+.ico{width:34px;height:34px;border-radius:50%;background:#ffffff26;color:#fff;font-size:17px;flex:none}
+.search{margin-top:6px;display:flex;background:#fff;border-radius:20px;padding:2px 12px;color:#10204a}
+.search input{border:0;outline:0;flex:1;padding:5px;min-width:0}
+#chips{position:fixed;left:0;right:0;z-index:2;display:flex;gap:6px;overflow-x:auto;padding:6px 8px;scrollbar-width:none}
+#chips button{flex:none;width:66px;border-radius:12px;padding:4px 2px;font-size:10px;font-weight:700;line-height:1.1;box-shadow:0 2px 6px #0002}
+#chips span{display:block;font-size:20px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;box-shadow:0 -2px 10px #0002;padding:4px env(safe-area-inset-right) calc(4px + env(safe-area-inset-bottom)) env(safe-area-inset-left);z-index:3;border-top:3px solid;border-image:linear-gradient(90deg,#078930 33%,#fcdd09 33% 66%,#da121a 66%) 1}
+nav button{flex:1;font-size:11px;font-weight:700;position:relative;color:#33406b}
+nav button span{display:block;font-size:19px;line-height:1.15}
+#badge{position:absolute;top:-2px;left:calc(50% + 6px);background:#e3262f;color:#fff;border-radius:10px;padding:0 6px;font-size:11px;font-style:normal}
+#joy{position:fixed;left:calc(12px + env(safe-area-inset-left));width:112px;height:112px;border-radius:50%;background:#0b4fc433;border:2px solid #0b4fc488;touch-action:none;z-index:2}
+#knob{position:absolute;left:31px;top:31px;width:46px;height:46px;border-radius:50%;background:#0b4fc4;box-shadow:0 3px 8px #0006;color:#fff;display:grid;place-items:center;font-size:20px;pointer-events:none}
+#pick{position:fixed;right:calc(8px + env(safe-area-inset-right));width:min(230px,calc(100vw - 148px));background:#fff;border-radius:14px;padding:8px;box-shadow:0 4px 14px #0003;z-index:2}
+#pick .n{font-weight:800;font-size:13px}#pick .p{color:#d5121c;font-weight:800}#pick s{color:#888;font-weight:400;margin-left:5px;font-size:12px}
+#pick .r{display:flex;gap:6px;margin-top:5px}
+.pic{width:100%;max-width:300px;aspect-ratio:1;display:block;margin:0 auto 8px;border-radius:16px;background:radial-gradient(circle at 50% 40%,#fff,#dfe7f7);object-fit:contain}
+@media (orientation:landscape) and (max-height:600px){.pic{max-width:170px}}
+.btn{background:#0b4fc4;color:#fff;border-radius:18px;padding:8px 12px;font-weight:800;flex:1}
+.btn.y{background:#ffd51e;color:#10204a}.btn.g{background:#e7ecf8;color:#10204a}
+#pick .btn{white-space:nowrap;padding:8px 6px}
+#heart{width:28px;flex:none;font-size:18px;color:#d5121c}
+#toast{position:fixed;left:50%;transform:translateX(-50%);background:#10204ae8;color:#fff;border-radius:16px;padding:6px 14px;z-index:8;font-size:13px;text-align:center;width:max-content;max-width:90vw;pointer-events:none;opacity:0;transition:opacity .25s}
+#map{position:fixed;right:calc(8px + env(safe-area-inset-right));width:82px;height:96px;border-radius:10px;background:#fffd;box-shadow:0 2px 8px #0003;z-index:1}
+#go{position:fixed;left:50%;transform:translateX(-50%);z-index:4;padding:11px 22px;box-shadow:0 4px 14px #0005;white-space:nowrap}
+.hide{display:none!important}
+@media (orientation:landscape) and (max-height:600px){
+ header{display:flex;gap:10px;align-items:center;right:64px;padding-bottom:5px}
+ .brand{flex:1}.brand small{display:none}.search{margin:0;width:38%}
+ nav{left:auto;top:0;width:calc(64px + env(safe-area-inset-right));flex-direction:column;padding:4px env(safe-area-inset-right) 4px 0}
+ #chips{right:64px}#chips button{width:auto;display:flex;align-items:center;gap:4px;padding:3px 8px;white-space:nowrap}#chips span{font-size:15px}
+ #pick,#map{right:calc(72px + env(safe-area-inset-right))}
+}
+</style>
+<canvas id="gl"></canvas>
+<header><div class="brand"><span style="font-size:22px">🛒</span><b>Vistamaindora-<i>ET</i>-Store<small>Shop Local… Shop Smart… Live Better!</small></b><button class="ico" id="me" aria-label="Account">👤</button></div>
+<form class="search" id="sf">🔍<input id="q" list="plist" placeholder="Search products…" autocomplete="off"><datalist id="plist"></datalist></form></header>
+<div id="chips"></div>
+<canvas id="map" width="164" height="192"></canvas>
+<div id="joy" aria-label="Drive the cart"><div id="knob">🛒</div></div>
+<div id="pick" class="hide"><div class="n" id="pn"></div><div class="p"><span id="pp"></span><s id="po"></s></div><div class="r"><button class="btn" id="view">🔍 View</button><button class="btn y" id="add">Add to cart</button><button id="heart" aria-label="Favorite">♡</button></div></div>
+<button id="go" class="btn y hide">🧾 Checkout at counter</button>
+<div id="toast" role="status"></div>
+<nav><button data-v="home"><span>🏠</span>Home</button><button data-v="cats"><span>▦</span>Aisles</button><button data-v="cart"><span>🛒</span>Cart<i id="badge" class="hide">0</i></button><button data-v="favs"><span>♡</span>Favorites</button><button data-v="more"><span>⋯</span>More</button></nav>
+
+<style>
+.sheet{position:fixed;inset:0;background:#0b163099;z-index:6;display:flex;align-items:flex-end;justify-content:center}
+.card{background:#fff;width:100%;max-width:560px;max-height:90%;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+.card h2{font-size:18px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.card h3{font-size:14px;margin:12px 0 6px}
+.line{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #e7ecf8}.line>div{flex:1;min-width:0}
+.sm{font-size:12px;color:#596489}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts label{border:2px solid #dbe2f4;border-radius:12px;padding:9px;font-weight:700;display:flex;gap:6px;align-items:center}
+.opts label:has(:checked){border-color:#0b4fc4;background:#eaf1ff}
+.fld{width:100%;border:1.5px solid #ccd5ee;border-radius:10px;padding:10px;margin-bottom:8px;background:#fff}
+.note{background:#fff6cc;border-radius:10px;padding:8px 10px;font-size:12px;margin:8px 0}
+.row{display:flex;gap:8px;margin-top:10px}
+.total{display:flex;justify-content:space-between}
+#auth{position:fixed;inset:0;z-index:7;background:linear-gradient(160deg,#0b4fc4,#0a3380);display:flex;overflow:auto;padding:16px}
+#auth form{margin:auto;background:#fff;border-radius:22px;padding:18px;width:100%;max-width:360px;border-top:8px solid;border-image:linear-gradient(90deg,#078930 33%,#fcdd09 33% 66%,#da121a 66%) 8 0 0}
+#auth h1{font-size:20px;text-align:center;margin-bottom:10px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+@media (orientation:landscape) and (max-height:600px){#auth form{max-width:560px;columns:2;column-gap:18px}#auth h1,#auth .tabs{break-inside:avoid}}
+</style>
+<div id="sheet" class="sheet hide"><div class="card" id="card"></div></div>
+<div id="auth"><form id="af">
+<h1>🛒 Vistamaindora-ET-Store<br><span class="sm">እንኳን ደህና መጡ · Welcome</span></h1>
+<div class="tabs"><button type="button" class="btn" id="tl">Login</button><button type="button" class="btn g" id="tr">Register</button></div>
+<input class="fld hide" id="an" placeholder="Full name" autocomplete="name">
+<input class="fld" id="au" placeholder="Phone or email" autocomplete="username">
+<input class="fld" id="ap" type="password" placeholder="Password (min 6)" autocomplete="current-password">
+<div class="note">Demo app: your account stays on this device only. Don't use a real password.</div>
+<button class="btn" style="width:100%" id="as">Login</button>
+<button type="button" class="btn g" style="width:100%;margin-top:8px" id="guest">Continue as guest</button>
+</form></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","cannon":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import * as CANNON from 'cannon';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('vm_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('vm_'+k,JSON.stringify(v))}catch{}}};
+const birr=n=>'ETB '+n.toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- scene ---------- */
+const renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+const scene=new THREE.Scene();scene.background=new THREE.Color('#cfe0ff');
+const camera=new THREE.PerspectiveCamera(58,1,.1,80);
+scene.add(new THREE.HemisphereLight('#ffffff','#9a8468',1.9));
+const sun=new THREE.DirectionalLight('#fff3dc',1.4);sun.position.set(5,12,7);scene.add(sun);
+const mats={};
+const mat=(c,o={})=>mats[c+JSON.stringify(o)]??=new THREE.MeshStandardMaterial({color:c,roughness:.7,...o});
+function mesh(geo,m,x=0,y=0,z=0,parent=scene){const o=new THREE.Mesh(geo,typeof m==='string'?mat(m):m);o.position.set(x,y,z);parent.add(o);return o}
+const boxG=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+const cylG=(a,b,h,s=14)=>new THREE.CylinderGeometry(a,b,h,s);
+const sphG=(r,s=14)=>new THREE.SphereGeometry(r,s,10);
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+function textMat(lines,bg,fg,w=256,h=128){return new THREE.MeshBasicMaterial({map:canvasTex(w,h,(g)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';lines.forEach((l,i)=>{let s=h/(lines.length+.7);g.font=`800 ${s}px system-ui,sans-serif`;while(g.measureText(l).width>w*.92){s*=.92;g.font=`800 ${s}px system-ui,sans-serif`}g.fillText(l,w/2,h*(i+.5+.0)/lines.length)})})})}
+
+/* ---------- product models (origin at bottom centre) ---------- */
+const G=()=>new THREE.Group();
+const label=(g,lines,bg,fg,w,h,y,z)=>mesh(new THREE.PlaneGeometry(w,h),textMat(lines,bg,fg,256,Math.round(256*h/w)),0,y,z,g);
+const M={
+ sack:(c,t)=>()=>{const g=G();const b=mesh(cylG(.15,.19,.36,10),c,0,.18,0,g);b.scale.z=.75;mesh(cylG(.07,.13,.07,10),c,0,.39,0,g).scale.z=.75;label(g,t,'#f3e2bd','#4a2b08',.25,.18,.18,.152);return g},
+ jar:(c,t)=>()=>{const g=G();mesh(cylG(.13,.13,.28),mat(c,{roughness:.2,metalness:.15}),0,.14,0,g);mesh(cylG(.105,.105,.06),'#e8b416',0,.31,0,g);label(g,t,'#ffd94d','#4a2b08',.19,.12,.14,.134);return g},
+ basket:(c)=>()=>{const g=G();mesh(cylG(.19,.13,.13),'#a86a2c',0,.065,0,g);const h=mesh(sphG(.17),c,0,.12,0,g);h.scale.y=.65;return g},
+ fruit:(c,r=.075)=>()=>{const g=G();mesh(boxG(.36,.09,.32),'#b9813f',0,.045,0,g);[[-.09,-.07],[.09,-.07],[-.09,.08],[.09,.08],[0,0]].forEach(([x,z],i)=>mesh(sphG(r),c,x,.09+r*.8+(i==4?r:0),z,g));return g},
+ bananas:()=>{const g=G();for(let i=0;i<4;i++){const b=mesh(new THREE.TorusGeometry(.13,.033,8,14,2.2),'#ffd21f',0,.04+i*.006,-.09+i*.06,g);b.rotation.set(-Math.PI/2,0,.45)}return g},
+ jebena:()=>{const g=G(),c=mat('#241611',{roughness:.35});mesh(sphG(.15),c,0,.14,0,g);mesh(cylG(.04,.07,.17),c,0,.33,0,g);mesh(cylG(.055,.04,.03),c,0,.42,0,g);const s=mesh(cylG(.018,.03,.2,8),c,.16,.23,0,g);s.rotation.z=-.8;mesh(new THREE.TorusGeometry(.085,.018,6,12,3.3),c,-.09,.28,0,g).rotation.z=.9;return g},
+ pack:(c,t,fg='#fff')=>()=>{const g=G();mesh(boxG(.24,.36,.13),c,0,.18,0,g);label(g,t,c,fg,.22,.3,.18,.067);return g},
+ kemis:(trim)=>()=>{const g=G();mesh(cylG(.09,.3,.72,16),'#fbf7ee',0,.36,0,g).scale.z=.55;mesh(cylG(.13,.09,.3,12),'#fbf7ee',0,.86,0,g).scale.z=.55;mesh(boxG(.052,.98,.02),trim,0,.5,.13,g).rotation.x=-.12;mesh(cylG(.302,.306,.06,16),trim,0,.05,0,g).scale.z=.56;for(const s of[-1,1]){const a=mesh(cylG(.035,.05,.4,8),'#fbf7ee',s*.17,.8,0,g);a.rotation.z=s*.35}mesh(new THREE.TorusGeometry(.07,.016,6,14),trim,0,1.01,0,g).rotation.x=Math.PI/2;return g},
+ netela:(c)=>()=>{const g=G();for(let i=0;i<3;i++){mesh(boxG(.36,.045,.28),'#fbf7ee',0,.025+i*.05,0,g);mesh(boxG(.362,.02,.05),c,0,.025+i*.05,.117,g)}return g},
+ phone:()=>{const g=G();const p=mesh(boxG(.17,.33,.025),'#14161d',0,.175,0,g);mesh(new THREE.PlaneGeometry(.148,.29),new THREE.MeshBasicMaterial({map:canvasTex(64,128,(x)=>{const a=x.createLinearGradient(0,0,64,128);a.addColorStop(0,'#28a7ff');a.addColorStop(1,'#6b2bd9');x.fillStyle=a;x.fillRect(0,0,64,128)})}),0,0,.014,p);return g},
+ headphones:()=>{const g=G();mesh(new THREE.TorusGeometry(.14,.024,8,18,Math.PI),'#17181d',0,.14,0,g);for(const s of[-1,1]){mesh(cylG(.075,.075,.08),'#17181d',s*.14,.09,0,g).rotation.z=Math.PI/2}return g},
+ shoe:(c)=>()=>{const g=G();for(const z of[-.075,.075]){mesh(boxG(.34,.05,.12),'#fff',0,.025,z,g);mesh(boxG(.2,.1,.11),c,-.07,.1,z,g);const t=mesh(sphG(.06),c,.07,.065,z,g);t.scale.set(1.7,.9,.95)}return g},
+ bag:(c)=>()=>{const g=G();mesh(boxG(.32,.24,.13),mat(c,{roughness:.4}),0,.12,0,g);mesh(new THREE.TorusGeometry(.085,.015,6,14,Math.PI),c,0,.24,0,g);mesh(boxG(.05,.04,.02),'#e8c35a',0,.18,.07,g);return g},
+ pot:(r)=>()=>{const g=G(),s=mat('#c6ccd4',{metalness:.55,roughness:.3});mesh(cylG(r,r*.92,r*1.25),s,0,r*.63,0,g);mesh(cylG(r*1.04,r*1.04,.025),s,0,r*1.28,0,g);mesh(sphG(.03),'#222',0,r*1.36,0,g);for(const k of[-1,1])mesh(boxG(.07,.025,.05),'#222',k*(r+.02),r,0,g);return g},
+ book:(c,t)=>()=>{const g=G();mesh(boxG(.25,.34,.075),c,0,.17,0,g);mesh(boxG(.235,.325,.079),'#fff8e8',.014,.17,-.001,g).scale.z=.85;label(g,t,c,'#fff',.21,.25,.17,.04);return g},
+ mesob:()=>{const t=canvasTex(128,64,(x)=>{['#d8a03c','#b3261e','#e9c670','#17603a','#d8a03c','#5a2d82','#e9c670','#b3261e'].forEach((c,i)=>{x.fillStyle=c;x.fillRect(0,i*8,128,8);x.fillStyle='#4a2b08';for(let j=i%2*6;j<128;j+=12)x.fillRect(j,i*8+2,5,4)})});const m=new THREE.MeshStandardMaterial({map:t});const g=G();mesh(cylG(.13,.17,.11),m,0,.055,0,g);mesh(cylG(.21,.13,.1),m,0,.16,0,g);mesh(new THREE.ConeGeometry(.21,.22,16),m,0,.32,0,g);mesh(sphG(.028),'#b3261e',0,.44,0,g);return g},
+ gift:(c,r)=>()=>{const g=G();mesh(boxG(.3,.24,.3),c,0,.12,0,g);mesh(boxG(.308,.248,.055),r,0,.12,0,g);mesh(boxG(.055,.248,.308),r,0,.12,0,g);for(const s of[-1,1])mesh(new THREE.TorusGeometry(.05,.016,6,12),r,s*.045,.28,0,g).rotation.z=s*.7;return g},
+ veg:(c)=>()=>{const g=G();mesh(boxG(.36,.09,.32),'#b9813f',0,.045,0,g);for(let i=0;i<6;i++){const v=mesh(sphG(.065,10),c,(i%3-1)*.11,.14,(i<3?-.07:.075),g);v.scale.set(.85,1,1.15)}return g},
+};
+
+/* ---------- catalogue: [id,name,am,price,old,kg,model] ---------- */
+const CATS=[
+ ['deals','Best Deals','🔥','#ffd6d6',[['teff','Teff Flour 1kg','የጤፍ ዱቄት',90,110,1,M.sack('#c9a26a',['ጤፍ','TEFF 1kg'])],['honey','Natural Honey 500g','ማር',280,330,.6,M.jar('#b8660a',['ማር','HONEY'])],['shoes','Sport Shoes','ጫማ',1200,1460,.8,M.shoe('#17181d')]]],
+ ['fruit','Fruits & Veg','🥬','#dcf3c8',[['orange','Oranges 1kg','ብርቱካን',120,0,1,M.fruit('#ff8a12')],['banana','Bananas','ሙዝ',60,0,.7,M.bananas],['tomato','Tomatoes 1kg','ቲማቲም',70,0,1,M.veg('#d92b20')],['onion','Red Onions 1kg','ሽንኩርት',65,0,1,M.veg('#8e2f63')]]],
+ ['cereal','Teff & Cereals','🌾','#ffe6c2',[['teff5','White Teff 5kg','ነጭ ጤፍ',430,0,5,M.sack('#ece0c4',['ነጭ ጤፍ','5 kg'])],['barley','Barley 1kg','ገብስ',85,0,1,M.sack('#b8914f',['ገብስ','BARLEY'])],['lentil','Lentils 1kg','ምስር',160,0,1,M.sack('#bf6a3a',['ምስር','LENTILS'])]]],
+ ['spice','Spices & Berbere','🌶️','#ffdcb8',[['berbere','Berbere 500g','በርበሬ',260,0,.5,M.basket('#b7240f')],['shiro','Shiro 1kg','ሽሮ',210,0,1,M.sack('#d9a441',['ሽሮ','SHIRO'])],['mitmita','Mitmita 250g','ሚጥሚጣ',150,0,.25,M.basket('#e2551b')]]],
+ ['coffee','Coffee & Honey','☕','#f6d9cd',[['coffee','Coffee Beans 500g','ቡና',320,0,.5,M.pack('#4a2414',['ቡና','COFFEE','500g'])],['jebena','Jebena Coffee Pot','ጀበና',380,0,1.2,M.jebena],['honey1','White Honey 1kg','ነጭ ማር',520,0,1.1,M.jar('#d8a94a',['ነጭ ማር','1 kg'])]]],
+ ['trad','Traditional','👗','#fdeec9',[['kemis','Habesha Kemis','ሐበሻ ቀሚስ',750,1000,.7,M.kemis('#c58a12')],['kemis2','Kemis, Red Tibeb','ቀይ ጥበብ',980,0,.7,M.kemis('#b3261e')],['netela','Netela Shawl','ነጠላ',450,0,.3,M.netela('#1746a2')]]],
+ ['elec','Electronics','📱','#d5e3ff',[['phone','Smartphone','ስልክ',11500,0,.2,M.phone],['head','Headphones','የጆሮ ማዳመጫ',1850,0,.3,M.headphones],['phone2','Power Bank','ፓወር ባንክ',1400,0,.4,M.pack('#1b2433',['POWER','BANK'])]]],
+ ['fashion','Fashion & Beauty','👜','#e3defd',[['bag','Handbag','ቦርሳ',1350,0,.6,M.bag('#b8325a')],['sneak','White Sneakers','ነጭ ጫማ',980,1200,.8,M.shoe('#e8ebf2')],['oil','Hair Butter','የፀጉር ቅቤ',190,0,.3,M.jar('#7a9e52',['HAIR','BUTTER'])]]],
+ ['home','Home & Kitchen','🍲','#dedcf7',[['pot','Cooking Pot','ድስት',690,0,1.5,M.pot(.16)],['pan','Small Saucepan','ትንሽ ድስት',420,0,.9,M.pot(.12)],['mitad','Clay Dist','የሸክላ ድስት',350,0,1.8,M.jebena]]],
+ ['books','Books & Courses','📚','#cfe2ff',[['b1','Amharic Reader','አማርኛ',240,0,.4,M.book('#17603a',['አማርኛ','READER'])],['b2','Coding Course','ኮርስ',900,0,.2,M.book('#1746a2',['WEB','CODING','COURSE'])],['b3','Ethiopian Cooking','ምግብ',380,0,.5,M.book('#a3231b',['ምግብ','COOKING'])]]],
+ ['craft','Handicrafts','🧺','#d9dcff',[['mesob','Mesob Basket','መሶብ',850,0,1.3,M.mesob],['sefed','Woven Tray','ሰፌድ',300,0,.4,M.basket('#d8a03c')],['jeb2','Decor Jebena','ጌጥ ጀበና',460,0,1,M.jebena]]],
+ ['gift','Gifts & More','🎁','#f5ddff',[['gift1','Gift Box','ስጦታ',350,0,.6,M.gift('#f2b512','#d5121c')],['gift2','Holiday Box','የበዓል ስጦታ',520,0,.9,M.gift('#c3182b','#ffd51e')],['gift3','Coffee Gift Set','የቡና ስጦታ',780,0,1.4,M.gift('#17603a','#f3e2bd')]]],
+];
+/* one mesh per material, so a full shop stays smooth on phones */
+function bake(g){g.updateMatrixWorld(true);const by=new Map();g.traverse(n=>{if(n.isMesh){const a=by.get(n.material)||[];a.push(n.geometry.clone().applyMatrix4(n.matrixWorld));by.set(n.material,a)}});const out=G();by.forEach((a,m)=>out.add(new THREE.Mesh(mergeGeometries(a),m)));return out}
+const P={};CATS.forEach(c=>c[4].forEach(([id,name,am,price,old,kg,model])=>{const proto=bake(model());const b=new THREE.Box3().setFromObject(proto);P[id]={id,name,am,price,old,kg,proto,size:b.getSize(new THREE.Vector3()),cat:c[0]}}));
+$('plist').innerHTML=Object.values(P).map(p=>`<option value="${p.name}">`).join('');
+
+/* ---------- building ---------- */
+const solids=[];
+const solid=(x,z,w,d)=>solids.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2});
+const floorT=canvasTex(128,128,(g)=>{g.fillStyle='#eee7da';g.fillRect(0,0,128,128);g.fillStyle='#e2d8c6';g.fillRect(0,0,64,64);g.fillRect(64,64,64,64);g.strokeStyle='#cbbfa8';g.strokeRect(0,0,64,64);g.strokeRect(64,64,64,64)});
+floorT.wrapS=floorT.wrapT=THREE.RepeatWrapping;floorT.repeat.set(12,14);
+const floor=mesh(new THREE.PlaneGeometry(24,28),new THREE.MeshStandardMaterial({map:floorT,roughness:.45}));floor.rotation.x=-Math.PI/2;
+function wall(x,z,ry,w,c){const m=mesh(new THREE.PlaneGeometry(w,4),c,x,2,z);m.rotation.y=ry;return m}
+wall(0,-14,0,24,'#f7ecd2');wall(-12,0,Math.PI/2,28,'#dbe8ff');wall(12,0,-Math.PI/2,28,'#dbe8ff');wall(0,14,Math.PI,24,'#dbe8ff');
+['#078930','#fcdd09','#da121a'].forEach((c,i)=>{mesh(boxG(24,.14,.04),c,0,3.4-i*.14,-13.96)});
+mesh(new THREE.PlaneGeometry(9,1.5),textMat(['Vistamaindora-ET-Store','Shop Ethiopian · Support Our Culture'],'#0b4fc4','#fff',1024,170),0,2.3,-13.95);
+for(const x of[-11.9,11.9])for(const z of[-8,0,8]){const w=mesh(new THREE.PlaneGeometry(3.4,1.5),new THREE.MeshBasicMaterial({map:canvasTex(256,112,(g)=>{const a=g.createLinearGradient(0,0,0,112);a.addColorStop(0,'#7cc4ff');a.addColorStop(1,'#ffe0a8');g.fillStyle=a;g.fillRect(0,0,256,112);g.fillStyle='#4f8a4c';g.beginPath();g.moveTo(0,112);g.lineTo(60,50);g.lineTo(130,90);g.lineTo(190,40);g.lineTo(256,112);g.fill()})}),x,2.3,z);w.rotation.y=x<0?Math.PI/2:-Math.PI/2}
+
+/* shelves: three double-sided units, two bays per side */
+const items=[];const bays={};
+function stock(p,x,y,z,ry){const o=p.proto.clone();o.position.set(x,y,z);o.rotation.y=ry;if(p.size.y<=.6)o.scale.setScalar(Math.min(1.3,.55/p.size.y,.54/p.size.x));scene.add(o);const it={p,o,home:o.position.clone(),ry};o.traverse(n=>n.userData.it=it);items.push(it)}
+const order=['deals','cereal','fruit','spice','coffee','trad','home','craft','elec','fashion','books','gift'];
+let bi=0;
+for(const gx of[-7,0,7]){
+ mesh(boxG(.1,2,13.4),'#f4f6fb',gx,1,-1.5);solid(gx,-1.5,1.55,13.6);
+ for(const side of[-1,1])for(const bz of[-4.8,1.8]){
+  const id=order[bi++],c=CATS.find(c=>c[0]===id),list=c[4].map(a=>P[a[0]]),cx=gx+side*.4,ry=side*Math.PI/2;
+  bays[c[0]]={x:gx+side*1.75,z:bz,face:gx};
+  const sign=mesh(new THREE.PlaneGeometry(2.8,.5),textMat([c[1]],c[3],'#10204a',512,92),gx+side*.09,2.3,bz);sign.rotation.y=ry;
+  for(const e of[-3.2,3.2])mesh(boxG(.7,2.05,.06),'#0b4fc4',cx,1.02,bz+e);
+  const hang=list.filter(p=>p.size.y>.6),flat=list.filter(p=>p.size.y<=.6);
+  const levels=hang.length?[.14]:[.22,.84,1.46];
+  levels.forEach((y,l)=>{mesh(boxG(.72,.05,6.4),'#dfe3ea',cx,y-.025,bz);mesh(boxG(.02,.07,6.4),c[3],gx+side*.77,y-.025,bz);
+   const row=hang.length?flat:[list[l%list.length]],extra=!hang.length&&list[l+3];
+   for(let k=0;k<11;k++){const p=extra&&k>5?extra:row[Math.floor(k/2)%row.length];stock(p,gx+side*.45,y,bz-2.85+k*.57,ry)}
+   for(const [q,dz] of[[row[0],-1.8],[extra||row[1%row.length],1.8]]){const t=mesh(new THREE.PlaneGeometry(.5,.13),textMat([birr(q.price)],'#fff','#c1121f',128,34),gx+side*.785,y-.03,bz+dz);t.rotation.y=ry}});
+  if(hang.length){mesh(boxG(.04,.04,6.4),'#9aa3b5',gx+side*.5,1.93,bz);for(let k=0;k<9;k++)stock(hang[k%hang.length],gx+side*.5,.82,bz-2.72+k*.68,ry)}
+ }
+}
+/* plants and crates */
+for(const [x,z] of[[-10.8,-12.6],[10.8,-12.6],[-10.8,12.4]]){mesh(cylG(.4,.3,.6),'#b5653a',x,.3,z);for(let i=0;i<6;i++)mesh(sphG(.32),'#2f8a45',x+Math.cos(i)*.25,.85+i*.09,z+Math.sin(i*2)*.25);solid(x,z,.8,.8)}
+
+/* people */
+function person(shirt,parent){const g=G();parent.add(g);for(const s of[-1,1]){mesh(cylG(.085,.075,.75,8),'#27304d',s*.12,.38,0,g);const a=mesh(cylG(.055,.05,.55,8),shirt,s*.28,1.12,.2,g);a.rotation.x=-1}mesh(cylG(.19,.23,.65,12),shirt,0,1.07,0,g);mesh(sphG(.17),'#8a5334',0,1.62,0,g);const h=mesh(sphG(.185),'#1b100c',0,1.68,-.045,g);h.scale.set(1.05,.9,1);return g}
+/* checkout counter */
+const COUNTER={x:5.5,z:10.6};
+mesh(boxG(3.4,.95,.9),'#0b4fc4',COUNTER.x,.475,COUNTER.z);mesh(boxG(3.5,.07,1),'#f6f2e8',COUNTER.x,.98,COUNTER.z);
+mesh(boxG(1.3,.03,.6),'#22252e',COUNTER.x-.95,1.03,COUNTER.z);mesh(boxG(1.3,.008,.04),'#5a606e',COUNTER.x-.95,1.05,COUNTER.z);
+for(const y of[.2,.8])mesh(boxG(3.42,.05,.02),'#ffd51e',COUNTER.x,y,COUNTER.z-.46);
+/* computer: monitor, stand, keyboard, mouse, tower, scanner, receipt printer, customer display */
+let posTex,posShown='';
+const posCanvas=document.createElement('canvas');posCanvas.width=256;posCanvas.height=160;posTex=new THREE.CanvasTexture(posCanvas);posTex.colorSpace=THREE.SRGBColorSpace;
+function drawPOS(n,sum){const g=posCanvas.getContext('2d');g.fillStyle='#f4f7ff';g.fillRect(0,0,256,160);g.fillStyle='#0b4fc4';g.fillRect(0,0,256,34);g.fillStyle='#fff';g.font='800 18px sans-serif';g.textAlign='center';g.fillText('ET-Store POS',128,23);g.fillStyle='#10204a';g.font='700 20px sans-serif';g.fillText(n+' item'+(n===1?'':'s'),128,66);g.font='800 30px sans-serif';g.fillText('ETB '+sum.toLocaleString('en-US'),128,108);g.fillStyle='#19b55a';g.fillRect(58,124,140,24);g.fillStyle='#fff';g.font='700 14px sans-serif';g.fillText('READY',128,141);posTex.needsUpdate=true}
+drawPOS(0,0);
+const screenM=new THREE.MeshBasicMaterial({map:posTex});
+function monitor(x,y,z,ry,w,h){const g=G();g.position.set(x,y,z);g.rotation.y=ry;scene.add(g);mesh(boxG(w+.04,h+.04,.04),'#14161d',0,.18+h/2,0,g);mesh(new THREE.PlaneGeometry(w,h),screenM,0,.18+h/2,.022,g);mesh(cylG(.025,.025,.2,8),'#8b919e',0,.1,0,g);mesh(cylG(.11,.12,.02),'#8b919e',0,.01,0,g)}
+monitor(COUNTER.x+1.3,1.015,COUNTER.z-.05,-1.05,.56,.36);      /* cashier's screen, angled */
+monitor(COUNTER.x+.05,1.015,COUNTER.z-.25,Math.PI,.36,.22);    /* customer display */
+mesh(boxG(.46,.03,.17),'#20232b',COUNTER.x+.66,1.035,COUNTER.z+.22);
+for(let r=0;r<3;r++)for(let k=0;k<9;k++)mesh(boxG(.038,.012,.036),'#d9dde6',COUNTER.x+.49+k*.043,1.056,COUNTER.z+.17+r*.046);
+mesh(sphG(.04),'#20232b',COUNTER.x+1.0,1.035,COUNTER.z+.25).scale.set(.8,.5,1.2);
+mesh(boxG(.2,.45,.45),'#20232b',COUNTER.x+1.5,.23,COUNTER.z+.72);mesh(sphG(.015),'#39ff88',COUNTER.x+1.5,.38,COUNTER.z+.95);
+mesh(boxG(.2,.13,.22),'#d5d9e2',COUNTER.x-.12,1.08,COUNTER.z+.2);mesh(boxG(.11,.16,.005),'#fff',COUNTER.x-.12,1.2,COUNTER.z+.18);
+mesh(boxG(.24,.012,.2),'#111',COUNTER.x-.55,1.052,COUNTER.z);mesh(boxG(.2,.004,.012),new THREE.MeshBasicMaterial({color:'#ff2b2b'}),COUNTER.x-.55,1.062,COUNTER.z);
+/* cashier sitting on an office chair */
+{const g=G(),cx=COUNTER.x+.66,cz=COUNTER.z+.92;g.position.set(cx,0,cz);g.rotation.y=Math.PI;scene.add(g);
+ const limb=(a,b,r,c)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=mesh(cylG(r,r,d.length(),10),c,0,0,0,g);o.position.copy(A).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());mesh(sphG(r),c,...b,g)};
+ mesh(boxG(.55,.09,.52),'#1d2029',0,.62,0,g);mesh(boxG(.52,.7,.08),'#1d2029',0,1.05,-.27,g);mesh(cylG(.04,.04,.5),'#8b919e',0,.33,0,g);
+ for(let i=0;i<5;i++){const a=i*1.257;limb([0,.1,0],[Math.sin(a)*.33,.06,Math.cos(a)*.33],.025,'#20232b')}
+ for(const s of[-1,1]){limb([s*.12,.72,-.04],[s*.15,.72,.34],.085,'#27304d');limb([s*.15,.72,.34],[s*.15,.1,.4],.07,'#27304d');mesh(boxG(.13,.08,.25),'#111',s*.15,.05,.45,g);
+  limb([s*.23,1.27,-.04],[s*.3,1.02,.18],.058,'#17603a');limb([s*.3,1.02,.18],[s*.13,1.1,.64],.043,'#8a5334')}
+ limb([0,.76,-.08],[0,1.25,-.05],.19,'#17603a');limb([0,1.36,-.04],[0,1.46,-.04],.06,'#8a5334');
+ mesh(sphG(.165),'#8a5334',0,1.6,-.02,g);const h=mesh(sphG(.18),'#1b100c',0,1.66,-.065,g);h.scale.set(1.06,.95,1);
+ for(const s of[-1,1])mesh(sphG(.018),'#1b100c',s*.058,1.62,.14,g);mesh(boxG(.08,.014,.01),'#6d2a20',0,1.53,.14,g);mesh(boxG(.1,.06,.01),'#fff',.08,1.14,.14,g)}
+solid(COUNTER.x,COUNTER.z,3.5,1);
+person('#17603a',scene).position.set(COUNTER.x+.6,0,COUNTER.z+.95);scene.children.at(-1).rotation.y=Math.PI;
+const cs=mesh(new THREE.PlaneGeometry(2.8,.55),textMat(['CHECKOUT · ሂሳብ'],'#ffd51e','#10204a',512,100),COUNTER.x,2.85,COUNTER.z);cs.rotation.y=Math.PI;
+const zone=mesh(new THREE.PlaneGeometry(3.6,1.8),new THREE.MeshBasicMaterial({color:'#19b55a',transparent:true,opacity:.35}),COUNTER.x,.012,COUNTER.z-1.5);zone.rotation.x=-Math.PI/2;
+const paper=G();scene.add(paper);mesh(boxG(.5,.55,.35),'#c99a5b',0,.28,0,paper);label(paper,['ET-Store'],'#c99a5b','#0b4fc4',.4,.14,.3,-.18).rotation.y=Math.PI;paper.position.set(COUNTER.x-1.1,1.04,COUNTER.z);paper.visible=false;
+
+/* soft shadows from everything that does not move */
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,far:40});sun.shadow.bias=-.0008;sun.shadow.normalBias=.03;
+scene.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){o.receiveShadow=true;o.castShadow=o!==floor}});
+const reshadow=()=>renderer.shadowMap.needsUpdate=true;reshadow();
+
+/* ---------- cart ---------- */
+const cart=G();scene.add(cart);
+const steel=mat('#aeb7c6',{metalness:.6,roughness:.3});
+function rod(a,b,r=.014,m=steel,parent=cart){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=mesh(cylG(r,r,d.length(),6),m,0,0,0,parent);o.position.copy(A).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
+/* cart faces +z. basket floor y=.55, inner .82 x 1.16 */
+const W=.43,L=.6,Y0=.55,Y1=1.02;
+for(const y of[Y0,.71,.87,Y1]){const r=y==Y1?.028:.012;rod([-W,y,-L],[W,y,-L],r);rod([-W,y,L],[W,y,L],r);rod([-W,y,-L],[-W,y,L],r);rod([W,y,-L],[W,y,L],r)}
+for(let i=0;i<=8;i++){const z=-L+i*L/4;rod([-W,Y0,z],[-W,Y1,z],.009);rod([W,Y0,z],[W,Y1,z],.009);rod([-W,Y0,z],[W,Y0,z],.008)}
+for(let i=1;i<6;i++){const x=-W+i*W/3;rod([x,Y0,-L],[x,Y1,-L],.009);rod([x,Y0,L],[x,Y1,L],.009);rod([x,Y0,-L],[x,Y0,L],.008)}
+for(const s of[-1,1]){rod([s*.38,.16,-.55],[s*.38,.16,.55],.025);rod([s*.38,.16,-.5],[s*.4,Y0,-.55],.025);rod([s*.38,.16,.35],[s*.4,Y0,.3],.025);rod([s*W,Y1,-L],[s*W,1.12,-L-.14],.022)}
+rod([-.48,1.12,-L-.14],[.48,1.12,-L-.14],.038,mat('#d5121c'));
+mesh(new THREE.PlaneGeometry(.6,.16),textMat(['ET-Store'],'#0b4fc4','#ffd51e',256,68),0,.87,L+.035,cart);
+const wheels=[];
+for(const x of[-.38,.38])for(const z of[-.5,.5]){const f=G();f.position.set(x,.09,z);cart.add(f);const w=mesh(cylG(.09,.09,.06,14),'#20232b',0,0,0,f);w.rotation.z=Math.PI/2;mesh(boxG(.065,.02,.14),'#d5121c',0,0,0,w).rotation.set(0,0,0);wheels.push({f,w,front:z>0})}
+const blob=mesh(new THREE.PlaneGeometry(1.5,2),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:canvasTex(64,64,(g)=>{const a=g.createRadialGradient(32,32,4,32,32,31);a.addColorStop(0,'#0008');a.addColorStop(1,'#0000');g.fillStyle=a;g.fillRect(0,0,64,64)})}),0,.015,0,cart);blob.rotation.x=-Math.PI/2;
+const shopper=person('#f4f1ea',cart);shopper.position.set(0,0,-1.05);shopper.scale.setScalar(.88);mesh(boxG(.1,.62,.02),'#1746a2',-.06,1.1,-.215,shopper).rotation.z=.5;
+
+/* ---------- basket physics (cart-local frame) ---------- */
+const world=new CANNON.World({gravity:new CANNON.Vec3(0,-9.8,0),allowSleep:true});
+world.defaultContactMaterial.friction=.55;world.defaultContactMaterial.restitution=.12;
+function wallBody(hx,hy,hz,x,y,z){const b=new CANNON.Body({mass:0,shape:new CANNON.Box(new CANNON.Vec3(hx,hy,hz))});b.position.set(x,y,z);world.addBody(b)}
+wallBody(W+.1,.1,L+.1,0,Y0-.1,0);for(const s of[-1,1]){wallBody(.1,1.2,L+.1,s*(W+.1),Y0+1.2,0);wallBody(W+.1,1.2,.1,0,Y0+1.2,s*(L+.1))}
+
+/* ---------- state ---------- */
+const S={x:0,z:8.5,h:Math.PI,v:0,w:0,camYaw:0,path:[],user:null,open:false};
+let basket=[],flying=[],favs=store.get('favs',[]);
+const total=()=>basket.reduce((s,b)=>s+b.it.p.price,0),weight=()=>basket.reduce((s,b)=>s+b.it.p.kg,0);
+let actx;function beep(f=880,d=.09){try{actx??=new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch{}}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,2200)}
+const saveCart=()=>{if(S.user)store.set('cart2_'+S.user.id,basket.map(b=>items.indexOf(b.it)))};
+function badge(){drawPOS(basket.length,total());$('badge').textContent=basket.length;$('badge').classList.toggle('hide',!basket.length)}
+/* dresses are folded before they go in the cart */
+const folded={kemis:bake(M.netela('#c58a12')()),kemis2:bake(M.netela('#b3261e')())};
+function intoBasket(it){
+ const fold=folded[it.p.id],proto=fold||it.p.proto,dim=fold?new THREE.Box3().setFromObject(fold).getSize(new THREE.Vector3()):it.p.size;
+ const k=Math.min(.82,.5/Math.max(dim.x,dim.z,dim.y*.55)),sz=dim.clone().multiplyScalar(k);
+ const holder=G(),inner=proto.clone();inner.scale.setScalar(k);inner.position.y=-sz.y/2;holder.add(inner);cart.add(holder);
+ const body=new CANNON.Body({mass:it.p.kg,shape:new CANNON.Box(new CANNON.Vec3(sz.x/2,sz.y/2,sz.z/2)),linearDamping:.15,angularDamping:.4,sleepSpeedLimit:.15});
+ body.position.set((Math.random()-.5)*.3,Y1+.45+sz.y/2,(Math.random()-.5)*.6);
+ body.quaternion.setFromEuler(sz.y>.55?Math.PI/2:0,Math.random()*.6-.3,0);
+ world.addBody(body);holder.position.copy(body.position);holder.quaternion.copy(body.quaternion);
+ basket.push({it,holder,body});badge();saveCart();
+}
+function pickUp(it,quiet){
+ if(!it.o.visible)return;
+ if(basket.length+flying.length>=30)return toast('Your cart is full. Check out at the counter.');
+ it.o.visible=false;reshadow();
+ if(quiet)return intoBasket(it);
+ const o=it.p.proto.clone();o.position.copy(it.o.position);o.rotation.y=it.ry;o.scale.copy(it.o.scale);scene.add(o);
+ flying.push({it,o,from:o.position.clone(),s:o.scale.x,t:0});beep();toast(`${it.p.name} · ${birr(it.p.price)}`);
+}
+function putBack(i){const b=basket.splice(i,1)[0];world.removeBody(b.body);cart.remove(b.holder);b.it.o.visible=true;reshadow();badge();saveCart();basket.forEach(x=>x.body.wakeUp())}
+function emptyCart(restock){while(basket.length){const it=basket.at(-1).it;putBack(basket.length-1);if(!restock)it.o.visible=true}}
+
+/* ---------- autopilot ---------- */
+function driveTo(x,z,face){
+ const zmin=-8.6,zmax=5.6,lane=v=>v<-7?0:v<0?1:v<7?2:3;
+ S.path=[];let cz=S.z;
+ if(lane(S.x)!==lane(x)){const inS=S.z>zmin-.8&&S.z<zmax+.8;
+  const cross=Math.abs(S.z-(-10.4))+Math.abs(z+10.4)<Math.abs(S.z-7.4)+Math.abs(z-7.4)?-10.4:7.4;
+  if(inS||Math.abs(S.z-cross)>.5){S.path.push({x:S.x,z:cross})}S.path.push({x,z:cross})}
+ else if(Math.abs(S.x-x)>.4)S.path.push({x,z:cz});
+ S.path.push({x,z,face});S.camYaw=0;
+}
+function goCat(id){const b=bays[id];close();driveTo(b.x,b.z,b.face);toast('Driving to '+CATS.find(c=>c[0]===id)[1]+'…')}
+function goCounter(){close();driveTo(COUNTER.x,COUNTER.z-1.6,'counter')}
+function goProduct(p){const it=items.find(i=>i.p===p&&i.o.visible);if(!it)return toast('Sold out on the shelf');const b=bays[p.cat];close();driveTo(b.x,it.home.z,b.face);toast('Taking you to '+p.name)}
+
+/* ---------- input ---------- */
+const joy={x:0,y:0,id:null};
+const jm=e=>{const r=$('joy').getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/45,y=(e.clientY-r.top-r.height/2)/45;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;$('knob').style.transform=`translate(${x*36}px,${y*36}px)`};
+$('joy').onpointerdown=e=>{joy.id=e.pointerId;$('joy').setPointerCapture(e.pointerId);S.path=[];jm(e)};
+$('joy').onpointermove=e=>{if(e.pointerId===joy.id)jm(e)};
+$('joy').onpointerup=$('joy').onpointercancel=()=>{joy.id=null;joy.x=joy.y=0;$('knob').style.transform=''};
+const keys={};addEventListener('keydown',e=>{if(!/INPUT|SELECT/.test(e.target.tagName))keys[e.key]=1});addEventListener('keyup',e=>keys[e.key]=0);
+const ray=new THREE.Raycaster();let drag=null;
+$('gl').onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,lx:e.clientX,moved:false,id:e.pointerId};$('gl').setPointerCapture(e.pointerId)};
+$('gl').onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10)drag.moved=true;if(drag.moved){S.camYaw-=(e.clientX-drag.lx)*.008;drag.lx=e.clientX}};
+$('gl').onpointerup=e=>{if(!drag||e.pointerId!==drag.id)return;const tap=!drag.moved;drag=null;if(!tap||!S.user)return;
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},camera);
+ const bh=ray.intersectObjects(basket.map(b=>b.holder),true)[0];
+ if(bh){let o=bh.object;while(o.parent!==cart)o=o.parent;const i=basket.findIndex(b=>b.holder===o);return showProduct(basket[i].it,i)}
+ const h=ray.intersectObjects(scene.children,true).find(h=>h.object.visible&&(!h.object.userData.it||h.object.userData.it.o.visible));
+ if(!h)return;
+ const it=h.object.userData.it;
+ if(it)showProduct(it)
+ else if(h.object===floor||h.object===zone){h.object===zone?goCounter():driveTo(h.point.x,h.point.z)}
+};
+$('gl').onpointercancel=()=>drag=null;
+let near=null;
+$('add').onclick=()=>near&&pickUp(near);
+$('view').onclick=$('pn').onclick=()=>near&&showProduct(near);
+$('heart').onclick=()=>{if(!near)return;const id=near.p.id;favs=favs.includes(id)?favs.filter(f=>f!==id):[...favs,id];store.set('favs',favs);pickShown=null};
+$('go').onclick=()=>checkout();
+$('sf').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim().toLowerCase();if(!q)return;const p=Object.values(P).find(p=>(p.name+' '+p.am).toLowerCase().includes(q));p?goProduct(p):toast('No product found');$('q').value='';$('q').blur()};
+$('q').oninput=()=>{if(Object.values(P).some(p=>p.name===$('q').value))$('sf').requestSubmit()};
+$('chips').innerHTML=CATS.map(c=>`<button data-c="${c[0]}" style="background:${c[3]}"><span>${c[2]}</span>${c[1]}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');b&&goCat(b.dataset.c)};
+
+/* ---------- product picture: a studio shot of the product ---------- */
+const pics={};let studio;
+function picture(p){
+ if(pics[p.id])return pics[p.id];
+ if(!studio){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(600,600);const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#ffffff','#9a8468',2.1));const l=new THREE.DirectionalLight('#fff3dc',1.6);l.position.set(2,4,5);sc.add(l);studio={r,sc,cam:new THREE.PerspectiveCamera(30,1,.05,20)}}
+ const {r,sc,cam}=studio,o=p.proto.clone();o.rotation.y=-.4;sc.add(o);
+ const ball=new THREE.Box3().setFromObject(o).getBoundingSphere(new THREE.Sphere()),d=ball.radius/Math.sin(15*Math.PI/180)*1.02;
+ cam.position.set(ball.center.x,ball.center.y+d*.34,ball.center.z+d*.94);cam.lookAt(ball.center);r.render(sc,cam);sc.remove(o);
+ return pics[p.id]=r.domElement.toDataURL()}
+let shown=null;
+function showProduct(it,inCart=-1){
+ shown={it,inCart};const p=it.p,fav=favs.includes(p.id);
+ open(p.name,`<img class="pic" alt="${p.name}" src="${picture(p)}"><p class="total"><span>${p.am}</span><span>${p.kg} kg</span></p>
+ <h3 style="color:#d5121c">${birr(p.price)}${p.old?` <s class="sm">${birr(p.old)}</s>`:''}</h3>
+ <div class="row">${inCart<0?'<button class="btn y" data-x="add">🛒 Add to cart</button>':'<button class="btn y" data-x="back">Remove from cart</button>'}<button class="btn g" data-x="close">Close</button><button id="fav2" class="btn g" style="flex:none" data-x="fav" aria-label="Favorite">${fav?'♥':'♡'}</button></div>`)}
+
+/* ---------- sheets ---------- */
+function open(title,html){S.open=true;S.path=[];$('card').innerHTML=`<h2>${title}<button data-x="close" aria-label="Close">✕</button></h2>${html}`;$('sheet').classList.remove('hide');$('card').scrollTop=0}
+function close(){S.open=false;$('sheet').classList.add('hide')}
+const lines=()=>basket.map((b,i)=>`<div class="line"><div><b>${b.it.p.name}</b><div class="sm">${b.it.p.am}</div></div><b>${birr(b.it.p.price)}</b><button data-rm="${i}" aria-label="Remove">🗑️</button></div>`).join('');
+const views={
+ home(){close();S.path=[];S.camYaw=0},
+ cats(){open('Aisles',`<div class="opts">${CATS.map(c=>`<button class="btn g" data-c="${c[0]}" style="background:${c[3]}">${c[2]} ${c[1]}</button>`).join('')}</div>`)},
+ cart(){open(`My cart (${basket.length})`,basket.length?`${lines()}<h3 class="total"><span>Subtotal · ${weight().toFixed(1)} kg</span><span>${birr(total())}</span></h3><button class="btn" data-x="counter" style="width:100%">Take cart to the counter</button>`:`<p>Your cart is empty. Tap a product on a shelf to see it, then press Add to cart.</p>`)},
+ favs(){open('Favorites',favs.length?favs.map(id=>`<div class="line"><div><b>${P[id].name}</b><div class="sm">${birr(P[id].price)}</div></div><button class="btn" style="flex:none" data-p="${id}">Go there</button></div>`).join(''):'<p>Tap ♡ on a product to save it here.</p>')},
+ more(){const o=store.get('orders_'+S.user.id,[]);open('Account & orders',`<p><b>${esc(S.user.name)}</b></p><h3>Track your orders</h3>${o.length?o.map(o=>`<div class="line"><div><b>${o.no}</b> · ${birr(o.sum)}<div class="sm">${o.pay} · ${o.del}<br>${track(o)}</div></div></div>`).join(''):'<p class="sm">No orders yet.</p>'}<h3>How to shop</h3><p class="sm">Joystick: up pushes, down reverses, sides steer. Drag the view to look around. Tap a product to see its picture, then press Add to cart. Tap one in the cart to see it or remove it. Tap the floor to drive there.</p><div class="row"><button class="btn g" data-x="logout">Log out</button></div>`)},
+};
+function track(o){const m=(Date.now()-o.t)/60000,steps=o.del==='Pickup'?['Paid','Packing','Ready at counter']:['Confirmed','Packing','On the way','Delivered'];const i=Math.min(steps.length-1,Math.floor(m/1));return steps.map((s,k)=>k<=i?'✅ '+s:'○ '+s).join(' · ')+' (simulated)'}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');b&&views[b.dataset.v]()};
+$('me').onclick=()=>S.user&&views.more();
+$('sheet').onclick=e=>{if(e.target===$('sheet'))return close();const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.c)goCat(d.c);else if(d.p)goProduct(P[d.p]);else if(d.rm){putBack(+d.rm);views.cart()}
+ else if(d.x==='close')close();
+ else if(d.x==='add'){close();pickUp(shown.it)}
+ else if(d.x==='back'){close();const i=basket.findIndex(x=>x.it===shown.it);if(i>=0){putBack(i);toast('Returned '+shown.it.p.name)}}
+ else if(d.x==='fav'){const id=shown.it.p.id;favs=favs.includes(id)?favs.filter(f=>f!==id):[...favs,id];store.set('favs',favs);pickShown=null;b.textContent=favs.includes(id)?'♥':'♡'}else if(d.x==='counter')goCounter();
+ else if(d.x==='logout'){close();emptyCartKeep();S.user=null;store.set('session',null);$('auth').classList.remove('hide')}};
+function emptyCartKeep(){const u=S.user;S.user=null;emptyCart(true);S.user=u}
+
+/* ---------- checkout ---------- */
+const PAY={telebirr:['📱','telebirr'],ethiopay:['🏦','EthioPay'],paypal:['🅿️','PayPal'],cash:['💵','Cash']};
+function checkout(){
+ if(!basket.length)return toast('Put something in your cart first');
+ open('Checkout',`${lines().replace(/<button data-rm.*?<\/button>/g,'')}
+ <form id="co"><h3>1. Delivery</h3><div class="opts"><label><input type="radio" name="del" value="Pickup" checked>🛍️ Take it now</label><label><input type="radio" name="del" value="Home delivery">🚚 Home delivery</label></div>
+ <div id="addr" class="hide" style="margin-top:8px"><select class="fld" id="area">${['Bole','Yeka','Arada','Kirkos','Lideta','Gullele','Kolfe Keranio','Akaky Kaliti','Nifas Silk-Lafto','Addis Ketema','Lemi Kura'].map(a=>`<option>${a}</option>`).join('')}</select><input class="fld" id="street" placeholder="Woreda, house number, landmark"><input class="fld" id="tel" type="tel" placeholder="Phone (09… or +251…)"><p class="sm">Sample fee: ETB 150, free from ETB 3,000.</p></div>
+ <h3>2. Payment</h3><div class="opts">${Object.entries(PAY).map(([k,v],i)=>`<label><input type="radio" name="pay" value="${k}" ${i?'':'checked'}>${v[0]} ${v[1]}</label>`).join('')}</div>
+ <div class="note" id="pnote"></div><div id="sum"></div><button class="btn y" style="width:100%" id="paybtn"></button></form>`);
+ const f=$('co'),upd=()=>{const home=f.del.value==='Home delivery',fee=home&&total()<3000?150:0,k=f.pay.value;
+  $('addr').classList.toggle('hide',!home);
+  $('pnote').textContent='DEMO: no money moves and no PIN or card is asked for. '+({telebirr:'A live shop would send you to telebirr to approve.',ethiopay:'A live shop would show an EthioPay QR or payment request.',paypal:'A live shop would open PayPal, which charges in a foreign currency rather than birr.',cash:'Pay the cashier or the rider.'})[k];
+  $('sum').innerHTML=`<p class="total"><span>Subtotal</span><span>${birr(total())}</span></p><p class="total"><span>Delivery</span><span>${birr(fee)}</span></p><h3 class="total"><span>Total</span><span>${birr(total()+fee)}</span></h3>`;
+  $('paybtn').textContent=k==='cash'?'Place demo order':'Simulate payment with '+PAY[k][1];return fee};
+ f.onchange=upd;upd();
+ f.onsubmit=e=>{e.preventDefault();const home=f.del.value==='Home delivery';
+  if(home){if($('street').value.trim().length<4)return toast('Enter your delivery address');if(!/^(\+251|0)[79]\d{8}$/.test($('tel').value.replace(/\s/g,'')))return toast('Enter a valid Ethiopian mobile number')}
+  const fee=upd(),order={no:'VM-'+Date.now().toString().slice(-6),sum:total()+fee,pay:PAY[f.pay.value][1],del:f.del.value,t:Date.now(),to:home?$('area').value+', '+$('street').value:''},bought=lines().replace(/<button data-rm.*?<\/button>/g,'');
+  $('paybtn').disabled=true;$('paybtn').textContent='Processing (simulated)…';
+  setTimeout(()=>{store.set('orders_'+S.user.id,[order,...store.get('orders_'+S.user.id,[])].slice(0,15));emptyCart(false);paper.visible=true;beep(660,.15);setTimeout(()=>beep(990,.2),150);
+   open('✅ Order placed',`<div class="note">DEMO RECEIPT · not proof of payment</div><p><b>${order.no}</b> · ${order.pay} · ${order.del}</p>${order.to?`<p class="sm">To: ${esc(order.to)}</p>`:''}${bought}<h3 class="total"><span>Total</span><span>${birr(order.sum)}</span></h3><p class="sm">${track(order)}</p><button class="btn" data-x="close" style="width:100%;margin-top:10px">Continue shopping · አመሰግናለሁ</button>`)},1300)};
+}
+
+/* ---------- login / register ---------- */
+let reg=false;
+const mode=r=>{reg=r;$('an').classList.toggle('hide',!r);$('tr').className='btn'+(r?'':' g');$('tl').className='btn'+(r?' g':'');$('as').textContent=r?'Create account':'Login'};
+$('tl').onclick=()=>mode(false);$('tr').onclick=()=>mode(true);
+async function hash(s){try{return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return 'x'+h}}
+let users=store.get('users',{});
+function enter(u){S.user=u;store.set('session',u.id==='guest'?null:u.id);$('auth').classList.add('hide');$('ap').value='';
+ store.get('cart2_'+u.id,[]).forEach(i=>items[i]&&pickUp(items[i],true));toast('Welcome, '+u.name+'! Push the joystick to shop.')}
+$('af').onsubmit=async e=>{e.preventDefault();const id=$('au').value.trim().toLowerCase(),pw=$('ap').value,name=$('an').value.trim();
+ if(!/^(\S+@\S+\.\S+|\+?\d{9,13})$/.test(id))return toast('Enter a valid phone number or email');
+ if(pw.length<6)return toast('Password needs at least 6 characters');
+ const h=await hash(id+pw);
+ if(reg){if(!name)return toast('Enter your name');if(users[id])return toast('Account exists. Please log in.');users[id]={name,h};store.set('users',users)}
+ else if(!users[id])return toast('No account on this device. Tap Register.');else if(users[id].h!==h)return toast('Wrong password');
+ enter({id,name:users[id].name})};
+$('guest').onclick=()=>enter({id:'guest',name:'Guest'});
+
+/* ---------- layout ---------- */
+let portrait=true;
+function resize(){const w=innerWidth,h=innerHeight;portrait=!(w>h&&h<=600);renderer.setSize(w,h);camera.aspect=w/h;camera.fov=w<h?66:52;camera.updateProjectionMatrix();
+ const head=document.querySelector('header').offsetHeight,nav=portrait?document.querySelector('nav').offsetHeight:0;
+ $('chips').style.top=head+'px';const ch=$('chips').offsetHeight;
+ $('map').style.top=head+ch+4+'px';$('joy').style.bottom=$('pick').style.bottom=nav+12+'px';$('go').style.bottom=nav+136+'px';$('toast').style.top=head+ch+8+'px';
+ $('map').style.width=portrait?'82px':'60px';$('map').style.height=portrait?'96px':'70px'}
+addEventListener('resize',resize);resize();
+
+/* ---------- loop ---------- */
+const mg=$('map').getContext('2d');
+function drawMap(){const X=x=>(x+12)/24*164,Z=z=>(z+14)/28*192;mg.clearRect(0,0,164,192);mg.fillStyle='#8fa3d6';solids.forEach(s=>mg.fillRect(X(s.x0),Z(s.z0),X(s.x1)-X(s.x0),Z(s.z1)-Z(s.z0)));mg.fillStyle='#19b55a';mg.fillRect(X(COUNTER.x-1.8),Z(COUNTER.z-2.4),25,12);mg.save();mg.translate(X(S.x),Z(S.z));mg.rotate(-S.h);mg.fillStyle='#d5121c';mg.beginPath();mg.moveTo(0,11);mg.lineTo(8,-7);mg.lineTo(-8,-7);mg.fill();mg.restore()}
+const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function collide(){let hit=false;for(const off of[.35,-.35,-1.05]){let px=S.x+Math.sin(S.h)*off,pz=S.z+Math.cos(S.h)*off;const r=off<-1?.3:.52;
+  const push=(dx,dz)=>{S.x+=dx;S.z+=dz;px+=dx;pz+=dz;hit=true};
+  for(const s of solids){const cx=Math.max(s.x0,Math.min(px,s.x1)),cz=Math.max(s.z0,Math.min(pz,s.z1)),dx=px-cx,dz=pz-cz,d=Math.hypot(dx,dz);if(d<r&&d>1e-4)push(dx/d*(r-d),dz/d*(r-d))}
+  if(px<-12+r)push(-12+r-px,0);if(px>12-r)push(12-r-px,0);if(pz<-14+r)push(0,-14+r-pz);if(pz>14-r)push(0,14-r-pz)}return hit}
+let last=performance.now(),pv={x:0,z:0},pickShown=null,camPos=new THREE.Vector3(0,5,13),spin=0,bump=0,first=true;
+function step(dt){
+ let fwd=0,turn=0;
+ if(!S.open&&S.user){fwd=-joy.y+(keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0);turn=-joy.x+(keys.ArrowLeft||keys.a?1:0)-(keys.ArrowRight||keys.d?1:0)}
+ const heavy=1+weight()/30;
+ if(fwd||turn)S.path=[];
+ const p=S.path[0];
+ if(p){const dx=p.x-S.x,dz=p.z-S.z,d=Math.hypot(dx,dz);
+  if(d<.3){S.path.shift();if(!S.path.length){if(p.face==='counter'){S.face=0;S.turnTo=true;if(basket.length)setTimeout(checkout,500)}else if(p.face!==undefined){S.face=Math.atan2(p.face-S.x,0)-.55*Math.sign(p.face-S.x);S.turnTo=true}}}
+  else{const e=angle(Math.atan2(dx,dz)-S.h);turn=Math.max(-1,Math.min(1,e*2.5));fwd=Math.abs(e)<.7?Math.min(1,d*.9+.25):0}}
+ else if(S.turnTo){const e=angle(S.face-S.h);turn=Math.max(-1,Math.min(1,e*2));if(Math.abs(e)<.05)S.turnTo=false}
+ if(S.path.length||joy.id!==null)S.turnTo=false;
+ const tv=fwd*(fwd>0?3.6:1.8)/Math.sqrt(heavy),tw=turn*2.1/Math.sqrt(heavy);
+ S.v+=(tv-S.v)*Math.min(1,dt*(p?6:3.2)/heavy);S.w+=(tw-S.w)*Math.min(1,dt*(p?9:6)/heavy);
+ S.h+=S.w*dt;S.x+=Math.sin(S.h)*S.v*dt;S.z+=Math.cos(S.h)*S.v*dt;
+ if(collide()){if(Math.abs(S.v)>1.5&&bump<=0){beep(150,.12);bump=.6;basket.forEach(b=>{b.body.wakeUp();b.body.velocity.z+=S.v*.35;b.body.velocity.y+=.6})}S.v*=1-Math.min(1,dt*4)}
+ bump-=dt;
+ cart.position.set(S.x,0,S.z);cart.rotation.y=S.h;
+ /* inertia felt inside the basket */
+ const vx=Math.sin(S.h)*S.v,vz=Math.cos(S.h)*S.v,ax=(vx-pv.x)/dt,az=(vz-pv.z)/dt;pv={x:vx,z:vz};
+ const c=Math.cos(S.h),s=Math.sin(S.h),clamp=a=>Math.max(-6,Math.min(6,a)),lx=clamp(ax*c-az*s),lz=clamp(ax*s+az*c);
+ if(Math.hypot(lx,lz)>.8)basket.forEach(b=>b.body.wakeUp());
+ basket.forEach(b=>{if(b.body.sleepState!==CANNON.Body.SLEEPING){b.body.applyForce(new CANNON.Vec3(-lx*b.body.mass,0,-lz*b.body.mass))}});
+ world.step(1/60,dt,4);
+ basket.forEach(b=>{if(b.body.position.y<Y0-.3)b.body.position.set(0,Y1+.4,0);b.holder.position.copy(b.body.position);b.holder.quaternion.copy(b.body.quaternion)});
+ spin+=S.v*dt/.09;wheels.forEach(w=>{w.w.rotation.x=spin;w.f.rotation.y=w.front?S.w*.25:-S.w*.1});
+ const stride=Math.sin(spin*.35)*.025*Math.min(1,Math.abs(S.v));shopper.position.y=Math.abs(stride);
+ for(let i=flying.length-1;i>=0;i--){const f=flying[i];f.t+=dt*2.2;const k=Math.min(1,f.t),to=new THREE.Vector3(S.x,Y1+.6,S.z);f.o.position.lerpVectors(f.from,to,k);f.o.position.y+=Math.sin(k*Math.PI)*.8;f.o.scale.setScalar(f.s*(1-k*.3));f.o.rotation.y+=dt*5;if(k===1){scene.remove(f.o);flying.splice(i,1);intoBasket(f.it)}}
+}
+function view(dt){
+ if(!drag&&Math.abs(S.v)>.5)S.camYaw*=1-Math.min(1,dt*2);
+ const a=S.h+S.camYaw,dist=portrait?2.9:2.8,hgt=portrait?5.1:4.3,fx=Math.sin(a),fz=Math.cos(a);
+ const want=new THREE.Vector3(S.x-fx*dist,hgt,S.z-fz*dist);camPos.lerp(want,first?1:Math.min(1,dt*5));first=false;
+ camera.position.copy(camPos);camera.lookAt(S.x+fx*.8,.6,S.z+fz*.9);
+ /* nearest reachable product in front of the cart */
+ let best=null,bs=1e9;const hx=Math.sin(S.h),hz=Math.cos(S.h);
+ for(const it of items){if(!it.o.visible)continue;const dx=it.home.x-S.x,dz=it.home.z-S.z,d=Math.hypot(dx,dz);if(d>2.4)continue;
+  /* not through the back panel */ if([-7,0,7].some(g=>(it.home.x-g)*(S.x-g)<0&&Math.abs(it.home.x-g)<1))continue;
+  const sc=d-(dx*hx+dz*hz)/(d||1)*.8+Math.abs(it.home.y-.84)*.25;if(sc<bs){bs=sc;best=it}}
+ near=best;const key=best?best.p.id:null;
+ if(key!==pickShown){pickShown=key;if(best){const q=best.p;$('pn').textContent=q.name+' · '+q.am;$('pp').textContent=birr(q.price);$('po').textContent=q.old?birr(q.old):'';$('heart').textContent=favs.includes(q.id)?'♥':'♡'}}
+ $('pick').classList.toggle('hide',!best||S.open);
+ $('go').classList.toggle('hide',S.open||!basket.length||Math.hypot(S.x-COUNTER.x,S.z-(COUNTER.z-1.5))>2);
+}
+function frame(t){const dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;step(dt);view(dt);drawMap();renderer.render(scene,camera);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* keep players signed in, survive republish */
+const sid=store.get('session',null);if(sid&&users[sid])enter({id:sid,name:users[sid].name});
+window.__t={showProduct,S,items,pickUp,goCounter,goCat,get basket(){return basket}};
+</script>
+</body>
+</html>

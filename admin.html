@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vistamaindora-ET-Store · Admin Dashboard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--blue:#0b4fc4;--blue-dark:#083991;--gold:#ffd51e;--ice:#eef3ff;--ink:#10204a;--muted:#596489;--border:#d6dff2;--green:#078930;--yellow:#fcdd09;--red:#da121a;--card:#ffffff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 system-ui,"Noto Sans Ethiopic",-apple-system,sans-serif;background:var(--ice);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+.ribbon{height:5px;width:100%;background:linear-gradient(90deg,var(--green) 33.3%,var(--yellow) 33.3% 66.6%,var(--red) 66.6%)}
+header{background:var(--blue);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-badge{width:38px;height:38px;border-radius:10px;background:var(--gold);color:var(--ink);display:grid;place-items:center;font-size:20px;font-weight:800}
+.brand h1{font-size:18px;line-height:1.15}
+.brand small{display:block;font-size:11px;color:var(--gold);font-weight:600}
+.hdr-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;transition:opacity .15s}
+.btn:hover{opacity:.92}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.btn.light{background:#fff;color:var(--ink);border:1px solid var(--border)}
+.btn.danger{background:var(--red);color:#fff}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;background:#fff;padding:10px 20px;border-bottom:1px solid var(--border)}
+.tab{border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:10px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tab.active{background:var(--blue);color:#fff}
+main{flex:1;max-width:1280px;width:100%;margin:0 auto;padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(16,32,74,.05)}
+.kpi-label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.kpi-val{font-size:24px;font-weight:800;color:var(--blue);margin-top:4px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.toolbar input,.toolbar select{border:1px solid var(--border);border-radius:10px;padding:8px 12px;background:#fff;min-width:180px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.02em;background:#f6f8ff}
+.pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.pill.ok{background:#ddf5e4;color:var(--green)}
+.pill.warn{background:#fff3cc;color:#7a5900}
+.pill.err{background:#ffe1e3;color:var(--red)}
+.pill.info{background:#eaf1ff;color:var(--blue)}
+.notice{background:#fff8d6;border:1px solid #f0da78;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:16px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.modal-bg{position:fixed;inset:0;background:rgba(11,22,48,.58);display:grid;place-items:center;padding:16px;z-index:50}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.22)}
+.modal h2{font-size:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.fld{margin-bottom:10px}
+.fld label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--border);border-radius:10px;padding:9px 11px;background:#fff}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hide{display:none!important}
+footer{background:#fff;border-top:1px solid var(--border);margin-top:auto}
+.footer-inner{padding:14px 20px;text-align:center;color:var(--muted);font-size:12px;font-weight:700}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:600;font-size:13px;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+canvas{max-width:100%;display:block}
+</style>
+</head>
+<body>
+<div class="ribbon"></div>
+<header>
+  <div class="brand">
+    <div class="brand-badge">🛒</div>
+    <div>
+      <h1>Vistamaindora-ET-Store · Admin Portal</h1>
+      <small>Products · Orders · Customers · Payment Gateways</small>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <span id="connStatus" class="pill warn">Local Preview Mode</span>
+    <span id="adminUserLabel" style="font-size:12px;font-weight:600"></span>
+    <button class="btn gold sm" id="btnConnectFirebase">Connect Firebase</button>
+    <button class="btn light sm hide" id="btnSignOut">Sign Out</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabBar">
+  <button class="tab active" data-tab="overview">Overview</button>
+  <button class="tab" data-tab="products">Products</button>
+  <button class="tab" data-tab="orders">Orders &amp; Tracking</button>
+  <button class="tab" data-tab="customers">Customer Records</button>
+  <button class="tab" data-tab="payments">Payment Methods</button>
+</nav>
+
+<main>
+  <div class="notice" id="modeNotice">
+    Running in <strong>Local Preview Mode</strong> with all 37 user-panel products preloaded. Click <strong>Connect Firebase</strong> and sign in with your admin Google account (<code>sale73d9@gmail.com</code>) to sync live with Cloud Firestore database <code>ai-studio-android-vistamai-1064f0f1-ec13-4944-a11a-3edca72881da</code>.
+  </div>
+
+  <!-- Overview -->
+  <section id="tab-overview">
+    <div class="kpis" id="kpiGrid"></div>
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom:10px">Revenue by Payment Method (ETB)</h3>
+        <canvas id="payChart" width="520" height="240"></canvas>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px">Quick Actions</h3>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn gold" id="qaAddProduct">+ Add New Product</button>
+          <button class="btn" id="qaSeedCatalog">Seed Default 37 Store Products</button>
+          <button class="btn light" id="qaExportProducts">Export Products CSV</button>
+          <button class="btn light" id="qaExportOrders">Export Orders CSV</button>
+          <button class="btn light" id="qaExportCustomers">Export Customers CSV</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section id="tab-products" class="hide">
+    <div class="card">
+      <div class="toolbar">
+        <input id="prodSearch" placeholder="Search product or Amharic name…">
+        <select id="prodCatFilter"><option value="">All Categories</option></select>
+        <button class="btn gold" id="btnAddProduct">+ Add Product</button>
+        <button class="btn light" id="btnSeedProducts">Seed 37 Defaults</button>
+        <button class="btn light" id="btnCsvProducts">Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Product</th><th>Amharic</th><th>Category</th><th>Price</th><th>Old Price</th><th>Stock</th><th>Weight</th><th>3D Model</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="productsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Orders -->
+  <section id="tab-orders" class="hide">
+    <div class="card">
+      <div class="toolbar">
+        <input id="orderSearch" placeholder="Search order #, customer, phone…">
+        <select id="orderStatusFilter"><option value="">All Statuses</option></select>
+        <button class="btn light" id="btnCsvOrders">Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Order #</th><th>Customer</th><th>Fulfillment</th><th>Payment</th><th>Total</th><th>Status</th><th>Items</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Customers -->
+  <section id="tab-customers" class="hide">
+    <div class="card">
+      <div class="toolbar">
+        <input id="custSearch" placeholder="Search name, email, phone, area…">
+        <button class="btn light" id="btnCsvCustomers">Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>Phone</th><th>Subcity</th><th>Orders</th><th>Total Spent</th><th>Role</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="customersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Payments -->
+  <section id="tab-payments" class="hide">
+    <div class="notice">
+      <strong>Security Best Practice:</strong> Never paste private API secrets into client HTML files. Configure PayPal, telebirr, EthioPay, Chapa, CBE Birr, and Amole keys inside the AI Studio <strong>Secrets panel</strong> (<code>.env</code>) or your secure backend proxy / Firebase Cloud Functions.
+    </div>
+    <div class="grid-2" id="paymentsGrid"></div>
+  </section>
+</main>
+
+<div class="ribbon"></div>
+<footer>
+  <div class="footer-inner">© 2026 Sakaalak dege™ · All Rights Reserved · Vistamaindora-ET-Store Admin</div>
+</footer>
+
+<div id="modalBg" class="modal-bg hide">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script type="module">
+const ADMIN_EMAIL = "sale73d9@gmail.com";
+const PROJECT_ID = "gen-lang-client-0875890343";
+const DATABASE_ID = "ai-studio-android-vistamai-1064f0f1-ec13-4944-a11a-3edca72881da";
+
+const CATEGORIES = [
+  ["deals", "Best Deals"], ["fruit", "Fruits & Veg"], ["cereal", "Teff & Cereals"],
+  ["spice", "Spices & Berbere"], ["coffee", "Coffee & Honey"], ["trad", "Traditional"],
+  ["elec", "Electronics"], ["fashion", "Fashion & Beauty"], ["home", "Home & Kitchen"],
+  ["books", "Books & Courses"], ["craft", "Handicrafts"], ["gift", "Gifts & More"]
+];
+const ORDER_STATUSES = ["Confirmed", "Packing", "On the way", "Ready at counter", "Delivered", "Cancelled"];
+const PAYMENT_STATUSES = ["Pending", "Awaiting Gateway", "Authorized", "Paid", "Failed", "Refunded"];
+const PAYMENT_RAILS = [
+  { id: "telebirr", name: "telebirr", desc: "Ethio Telecom Mobile Money", vars: "TELEBIRR_APP_ID, TELEBIRR_APP_KEY, TELEBIRR_SHORT_CODE, TELEBIRR_PUBLIC_KEY" },
+  { id: "ethiopay", name: "EthioPay", desc: "National QR & Instant Switch", vars: "ETHIOPAY_MERCHANT_ID, ETHIOPAY_API_SECRET" },
+  { id: "chapa", name: "Chapa", desc: "Ethiopian Cards & Mobile Wallets", vars: "CHAPA_PUBLIC_KEY, CHAPA_SECRET_KEY" },
+  { id: "cbebirr", name: "CBE Birr", desc: "Commercial Bank of Ethiopia", vars: "CBE_BIRR_CLIENT_ID, CBE_BIRR_CLIENT_SECRET" },
+  { id: "amole", name: "Amole", desc: "Dashen Bank Digital Wallet", vars: "AMOLE_MERCHANT_ID, AMOLE_API_KEY" },
+  { id: "paypal", name: "PayPal", desc: "International Checkout (USD)", vars: "PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_MODE" },
+  { id: "cash", name: "Cash", desc: "Counter Pickup or Rider COD", vars: "No credentials required" }
+];
+
+const DEFAULT_PRODUCTS = [
+  ["teff","Teff Flour 1kg","የጤፍ ዱቄት","deals",90,110,1,60,"sack"],
+  ["honey","Natural Honey 500g","ማር","deals",280,330,0.6,35,"jar"],
+  ["shoes","Sport Shoes","ጫማ","deals",1200,1460,0.8,22,"shoe"],
+  ["orange","Oranges 1kg","ብርቱካን","fruit",120,0,1,45,"fruit"],
+  ["banana","Bananas","ሙዝ","fruit",60,0,0.7,50,"bananas"],
+  ["tomato","Tomatoes 1kg","ቲማቲም","fruit",70,0,1,55,"veg"],
+  ["onion","Red Onions 1kg","ሽንኩርት","fruit",65,0,1,80,"veg"],
+  ["teff5","White Teff 5kg","ነጭ ጤፍ","cereal",430,0,5,30,"sack"],
+  ["barley","Barley 1kg","ገብስ","cereal",85,0,1,45,"sack"],
+  ["lentil","Lentils 1kg","ምስር","cereal",160,0,1,40,"sack"],
+  ["berbere","Berbere 500g","በርበሬ","spice",260,0,0.5,50,"basket"],
+  ["shiro","Shiro 1kg","ሽሮ","spice",210,0,1,45,"sack"],
+  ["mitmita","Mitmita 250g","ሚጥሚጣ","spice",150,0,0.25,40,"basket"],
+  ["coffee","Coffee Beans 500g","ቡና","coffee",320,0,0.5,65,"pack"],
+  ["jebena","Jebena Coffee Pot","ጀበና","coffee",380,0,1.2,18,"jebena"],
+  ["honey1","White Honey 1kg","ነጭ ማር","coffee",520,0,1.1,25,"jar"],
+  ["kemis","Habesha Kemis","ሐበሻ ቀሚስ","trad",750,1000,0.7,15,"kemis"],
+  ["kemis2","Kemis, Red Tibeb","ቀይ ጥበብ","trad",980,0,0.7,12,"kemis"],
+  ["netela","Netela Shawl","ነጠላ","trad",450,0,0.3,30,"netela"],
+  ["phone","Smartphone","ስልክ","elec",11500,0,0.2,10,"phone"],
+  ["head","Headphones","የጆሮ ማዳመጫ","elec",1850,0,0.3,24,"headphones"],
+  ["phone2","Power Bank","ፓወር ባንክ","elec",1400,0,0.4,30,"pack"],
+  ["bag","Handbag","ቦርሳ","fashion",1350,0,0.6,20,"bag"],
+  ["sneak","White Sneakers","ነጭ ጫማ","fashion",980,1200,0.8,28,"shoe"],
+  ["oil","Hair Butter","የፀጉር ቅቤ","fashion",190,0,0.3,42,"jar"],
+  ["pot","Cooking Pot","ድስት","home",690,0,1.5,20,"pot"],
+  ["pan","Small Saucepan","ትንሽ ድስት","home",420,0,0.9,25,"pot"],
+  ["mitad","Clay Dist","የሸክላ ድስት","home",350,0,1.8,16,"jebena"],
+  ["b1","Amharic Reader","አማርኛ","books",240,0,0.4,35,"book"],
+  ["b2","Coding Course","ኮርስ","books",900,0,0.2,40,"book"],
+  ["b3","Ethiopian Cooking","ምግብ","books",380,0,0.5,28,"book"],
+  ["mesob","Mesob Basket","መሶብ","craft",850,0,1.3,14,"mesob"],
+  ["sefed","Woven Tray","ሰፌድ","craft",300,0,0.4,30,"basket"],
+  ["jeb2","Decor Jebena","ጌጥ ጀበና","craft",460,0,1,18,"jebena"],
+  ["gift1","Gift Box","ስጦታ","gift",350,0,0.6,40,"gift"],
+  ["gift2","Holiday Box","የበዓል ስጦታ","gift",520,0,0.9,25,"gift"],
+  ["gift3","Coffee Gift Set","የቡና ስጦታ","gift",780,0,1.4,20,"gift"]
+].map(([id,name,amharicName,categoryId,price,oldPrice,weightKg,stock,modelType]) => ({
+  id, name, amharicName, categoryId, price, oldPrice, weightKg, stock, modelType, active: true, description: ""
+}));
+
+const state = {
+  connected: false,
+  fb: null,
+  products: DEFAULT_PRODUCTS.map(p => ({...p})),
+  orders: [],
+  customers: [],
+};
+
+// Safe DOM builder (prevents XSS)
+function el(tag, props = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (v !== null && v !== undefined) node.setAttribute(k, String(v));
+  }
+  for (const c of children) {
+    if (c === null || c === undefined) continue;
+    node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return node;
+}
+
+const fmt = n => "ETB " + Math.round(Number(n) || 0).toLocaleString("en-US");
+const catTitle = id => (CATEGORIES.find(c => c[0] === id) || [id, id])[1];
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+// ---------- Tabs ----------
+document.getElementById("tabBar").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-tab]");
+  if (!btn) return;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === btn));
+  ["overview", "products", "orders", "customers", "payments"].forEach(id => {
+    document.getElementById("tab-" + id).classList.toggle("hide", id !== btn.dataset.tab);
+  });
+  if (btn.dataset.tab === "overview") drawChart();
+});
+
+// Populate filter selects
+const prodCatFilter = document.getElementById("prodCatFilter");
+CATEGORIES.forEach(([id, label]) => prodCatFilter.appendChild(el("option", { value: id, text: label })));
+const orderStatusFilter = document.getElementById("orderStatusFilter");
+ORDER_STATUSES.forEach(s => orderStatusFilter.appendChild(el("option", { value: s, text: s })));
+
+// ---------- Render ----------
+function renderAll() {
+  renderKPIs();
+  renderProducts();
+  renderOrders();
+  renderCustomers();
+  renderPayments();
+  drawChart();
+}
+
+function renderKPIs() {
+  const rev = state.orders.filter(o => o.status !== "Cancelled").reduce((s, o) => s + (Number(o.total) || 0), 0);
+  const lowStock = state.products.filter(p => (Number(p.stock) || 0) <= 15).length;
+  const grid = document.getElementById("kpiGrid");
+  grid.replaceChildren(
+    kpi("Total Revenue", fmt(rev)),
+    kpi("Products", String(state.products.length)),
+    kpi("Low Stock (≤15)", String(lowStock)),
+    kpi("Orders", String(state.orders.length)),
+    kpi("Customers", String(state.customers.length))
+  );
+}
+function kpi(label, val) {
+  return el("div", { class: "card" }, [
+    el("div", { class: "kpi-label", text: label }),
+    el("div", { class: "kpi-val", text: val })
+  ]);
+}
+
+function drawChart() {
+  const canvas = document.getElementById("payChart");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  const totals = PAYMENT_RAILS.map(r => ({
+    label: r.name,
+    value: state.orders
+      .filter(o => o.paymentMethod === r.id && o.status !== "Cancelled")
+      .reduce((s, o) => s + (Number(o.total) || 0), 0)
+  }));
+  const max = Math.max(100, ...totals.map(t => t.value));
+  const bw = (w - 40) / totals.length;
+  totals.forEach((t, i) => {
+    const bh = Math.round(((h - 60) * t.value) / max);
+    const x = 20 + i * bw + 8;
+    const y = h - 34 - bh;
+    ctx.fillStyle = i % 2 === 0 ? "#0b4fc4" : "#078930";
+    ctx.fillRect(x, y, bw - 16, Math.max(4, bh));
+    ctx.fillStyle = "#10204a";
+    ctx.font = "bold 11px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText(t.label, x + (bw - 16) / 2, h - 14);
+    if (t.value > 0) ctx.fillText(Math.round(t.value).toLocaleString(), x + (bw - 16) / 2, y - 6);
+  });
+}
+
+function renderProducts() {
+  const q = document.getElementById("prodSearch").value.trim().toLowerCase();
+  const cat = prodCatFilter.value;
+  const rows = state.products.filter(p =>
+    (!cat || p.categoryId === cat) &&
+    (!q || (p.name + " " + p.amharicName).toLowerCase().includes(q))
+  );
+  const body = document.getElementById("productsBody");
+  body.replaceChildren(...rows.map(p => el("tr", {}, [
+    el("td", {}, [el("strong", { text: p.name })]),
+    el("td", { text: p.amharicName || "" }),
+    el("td", {}, [el("span", { class: "pill info", text: catTitle(p.categoryId) })]),
+    el("td", { text: fmt(p.price) }),
+    el("td", { text: p.oldPrice > 0 ? fmt(p.oldPrice) : "—" }),
+    el("td", {}, [el("span", { class: "pill " + (p.stock <= 15 ? "err" : "ok"), text: String(p.stock) })]),
+    el("td", { text: (p.weightKg || 0) + " kg" }),
+    el("td", { text: p.modelType || "sack" }),
+    el("td", {}, [
+      el("div", { style: "display:flex;gap:6px" }, [
+        el("button", { class: "btn light sm", text: "Edit", onClick: () => openProductModal(p) }),
+        el("button", { class: "btn danger sm", text: "Delete", onClick: () => deleteProduct(p) })
+      ])
+    ])
+  ])));
+}
+
+function renderOrders() {
+  const q = document.getElementById("orderSearch").value.trim().toLowerCase();
+  const st = orderStatusFilter.value;
+  const rows = state.orders.filter(o =>
+    (!st || o.status === st) &&
+    (!q || (o.orderNumber + " " + o.customerName + " " + o.customerPhone + " " + o.customerEmail).toLowerCase().includes(q))
+  );
+  const body = document.getElementById("ordersBody");
+  if (!rows.length) {
+    body.replaceChildren(el("tr", {}, [el("td", { colspan: "8", text: "No orders recorded yet." })]));
+    return;
+  }
+  body.replaceChildren(...rows.map(o => el("tr", {}, [
+    el("td", {}, [el("strong", { text: o.orderNumber })]),
+    el("td", {}, [
+      el("div", { text: o.customerName }),
+      el("small", { style: "color:var(--muted)", text: (o.customerEmail || "") + " " + (o.customerPhone || "") })
+    ]),
+    el("td", { text: o.deliveryType + (o.deliveryArea ? " · " + o.deliveryArea : "") }),
+    el("td", {}, [
+      el("div", { text: (o.paymentMethod || "").toUpperCase() }),
+      el("span", { class: "pill " + (o.paymentStatus === "Paid" ? "ok" : "warn"), text: o.paymentStatus || "Pending" })
+    ]),
+    el("td", { text: fmt(o.total) }),
+    el("td", {}, [el("span", { class: "pill " + (o.status === "Delivered" ? "ok" : o.status === "Cancelled" ? "err" : "info"), text: o.status })]),
+    el("td", { style: "max-width:220px;white-space:pre-line;font-size:12px", text: o.itemsSummary || "" }),
+    el("td", {}, [
+      el("div", { style: "display:flex;gap:6px" }, [
+        el("button", { class: "btn sm", text: "Track", onClick: () => openOrderModal(o) }),
+        el("button", { class: "btn danger sm", text: "Del", onClick: () => deleteOrder(o) })
+      ])
+    ])
+  ])));
+}
+
+function renderCustomers() {
+  const q = document.getElementById("custSearch").value.trim().toLowerCase();
+  const rows = state.customers.filter(c =>
+    !q || (c.displayName + " " + c.email + " " + (c.phone || "") + " " + (c.defaultArea || "")).toLowerCase().includes(q)
+  );
+  const body = document.getElementById("customersBody");
+  if (!rows.length) {
+    body.replaceChildren(el("tr", {}, [el("td", { colspan: "8", text: "No customer records yet." })]));
+    return;
+  }
+  body.replaceChildren(...rows.map(c => el("tr", {}, [
+    el("td", {}, [el("strong", { text: c.displayName || "Shopper" })]),
+    el("td", { text: c.email || "" }),
+    el("td", { text: c.phone || "—" }),
+    el("td", { text: c.defaultArea || "—" }),
+    el("td", { text: String(c.orderCount || 0) }),
+    el("td", { text: fmt(c.totalSpent || 0) }),
+    el("td", {}, [el("span", { class: "pill info", text: c.role || "customer" })]),
+    el("td", {}, [
+      el("button", { class: "btn danger sm", text: "Delete", onClick: () => deleteCustomer(c) })
+    ])
+  ])));
+}
+
+function renderPayments() {
+  document.getElementById("paymentsGrid").replaceChildren(...PAYMENT_RAILS.map(r => el("div", { class: "card" }, [
+    el("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-bottom:6px" }, [
+      el("strong", { style: "font-size:16px", text: r.name }),
+      el("span", { class: "pill info", text: r.id === "cash" ? "READY" : "ENV VARS" })
+    ]),
+    el("p", { style: "color:var(--muted);margin-bottom:8px", text: r.desc }),
+    el("code", { style: "font-size:11px;display:block;background:#f4f7ff;padding:8px;border-radius:8px;word-break:break-word", text: r.vars })
+  ])));
+}
+
+// ---------- Modals ----------
+const modalBg = document.getElementById("modalBg");
+const modalBox = document.getElementById("modalBox");
+function openModal(title, contentEl) {
+  modalBox.replaceChildren(
+    el("h2", {}, [
+      el("span", { text: title }),
+      el("button", { class: "btn light sm", text: "✕", onClick: closeModal })
+    ]),
+    contentEl
+  );
+  modalBg.classList.remove("hide");
+}
+function closeModal() { modalBg.classList.add("hide"); }
+modalBg.addEventListener("click", e => { if (e.target === modalBg) closeModal(); });
+
+function openProductModal(initial = null) {
+  const isNew = !initial;
+  const fName = el("input", { value: initial?.name || "", required: "required" });
+  const fAm = el("input", { value: initial?.amharicName || "" });
+  const fCat = el("select", {}, CATEGORIES.map(([id, t]) => el("option", { value: id, text: t, ...(initial?.categoryId === id ? { selected: "selected" } : {}) })));
+  const fPrice = el("input", { type: "number", step: "0.01", min: "0", value: initial?.price ?? 100 });
+  const fOld = el("input", { type: "number", step: "0.01", min: "0", value: initial?.oldPrice ?? 0 });
+  const fStock = el("input", { type: "number", min: "0", value: initial?.stock ?? 25 });
+  const fKg = el("input", { type: "number", step: "0.05", min: "0", value: initial?.weightKg ?? 0.5 });
+  const fModel = el("input", { value: initial?.modelType || "sack" });
+  const fDesc = el("textarea", { rows: "2" }, [initial?.description || ""]);
+
+  const form = el("form", {
+    onSubmit: async (e) => {
+      e.preventDefault();
+      const id = initial?.id || fName.value.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 32) || ("prod_" + Date.now());
+      const docData = {
+        name: fName.value.trim(),
+        amharicName: fAm.value.trim(),
+        categoryId: fCat.value,
+        price: Number(fPrice.value) || 0,
+        oldPrice: Number(fOld.value) || 0,
+        stock: Math.round(Number(fStock.value) || 0),
+        weightKg: Number(fKg.value) || 0.5,
+        modelType: fModel.value.trim() || "sack",
+        description: fDesc.value.trim(),
+        active: true
+      };
+      await saveProduct(id, docData, isNew);
+      closeModal();
+    }
+  }, [
+    fld("Product Name", fName),
+    fld("Amharic Name", fAm),
+    fld("Category", fCat),
+    el("div", { class: "row-2" }, [fld("Price (ETB)", fPrice), fld("Old Price (ETB)", fOld)]),
+    el("div", { class: "row-2" }, [fld("Stock", fStock), fld("Weight (kg)", fKg)]),
+    fld("3D Model Key (sack, jar, shoe, kemis, jebena, mesob…)", fModel),
+    fld("Description", fDesc),
+    el("button", { class: "btn gold", style: "width:100%;margin-top:8px", type: "submit", text: isNew ? "Add Product" : "Save Changes" })
+  ]);
+  openModal(isNew ? "Add Product" : "Edit " + initial.name, form);
+}
+
+function openOrderModal(order) {
+  const fStatus = el("select", {}, ORDER_STATUSES.map(s => el("option", { value: s, text: s, ...(order.status === s ? { selected: "selected" } : {}) })));
+  const fPay = el("select", {}, PAYMENT_STATUSES.map(s => el("option", { value: s, text: s, ...(order.paymentStatus === s ? { selected: "selected" } : {}) })));
+  const fNote = el("input", { value: order.trackingNote || "", placeholder: "Rider dispatched from Bole…" });
+  const form = el("form", {
+    onSubmit: async (e) => {
+      e.preventDefault();
+      await updateOrder(order.id, fStatus.value, fPay.value, fNote.value.trim());
+      closeModal();
+    }
+  }, [
+    fld("Fulfillment Status", fStatus),
+    fld("Payment Status", fPay),
+    fld("Tracking Note", fNote),
+    el("button", { class: "btn", style: "width:100%;margin-top:8px", type: "submit", text: "Update Order" })
+  ]);
+  openModal("Track " + order.orderNumber, form);
+}
+
+function openFirebaseConnectModal() {
+  const fApiKey = el("input", { placeholder: "Paste Firebase Web App apiKey from Console", autocomplete: "off" });
+  const form = el("form", {
+    onSubmit: async (e) => {
+      e.preventDefault();
+      const apiKey = fApiKey.value.trim();
+      if (!apiKey) return toast("Enter your Firebase Web App API key");
+      closeModal();
+      await connectFirebase(apiKey);
+    }
+  }, [
+    el("p", { style: "color:var(--muted);margin-bottom:10px;font-size:13px", text: "Project: " + PROJECT_ID + " · Database: " + DATABASE_ID + ". Find your Web API key in Firebase Console → Project settings → General → Web apps." }),
+    fld("Firebase Web API Key (kept in memory only)", fApiKey),
+    el("button", { class: "btn gold", style: "width:100%", type: "submit", text: "Sign in with Google & Sync Live" })
+  ]);
+  openModal("Connect Firebase Firestore", form);
+}
+
+function fld(label, input) {
+  return el("div", { class: "fld" }, [el("label", { text: label }), input]);
+}
+
+// ---------- CRUD (Live Firestore or Local Preview) ----------
+async function saveProduct(id, data, isNew) {
+  if (state.connected && state.fb) {
+    const { db, doc, setDoc, updateDoc, serverTimestamp } = state.fb;
+    const ref = doc(db, "products", id);
+    try {
+      if (isNew) await setDoc(ref, { ...data, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      else await updateDoc(ref, { ...data, updatedAt: serverTimestamp() });
+      toast((isNew ? "Created " : "Updated ") + data.name + " in Firestore");
+    } catch (e) { toast("Firestore error: " + e.message); }
+  } else {
+    const idx = state.products.findIndex(p => p.id === id);
+    if (idx >= 0) state.products[idx] = { id, ...data };
+    else state.products.unshift({ id, ...data });
+    renderAll();
+    toast((isNew ? "Added " : "Updated ") + data.name + " (local preview)");
+  }
+}
+
+async function deleteProduct(p) {
+  if (!confirm("Delete " + p.name + "?")) return;
+  if (state.connected && state.fb) {
+    const { db, doc, deleteDoc } = state.fb;
+    try { await deleteDoc(doc(db, "products", p.id)); toast("Deleted " + p.name); }
+    catch (e) { toast("Delete error: " + e.message); }
+  } else {
+    state.products = state.products.filter(x => x.id !== p.id);
+    renderAll();
+    toast("Deleted " + p.name + " (local preview)");
+  }
+}
+
+async function seedDefaultProducts() {
+  if (!state.connected || !state.fb) {
+    state.products = DEFAULT_PRODUCTS.map(p => ({...p}));
+    renderAll();
+    return toast("Reloaded 37 default products locally");
+  }
+  const { db, doc, setDoc, serverTimestamp } = state.fb;
+  try {
+    for (const p of DEFAULT_PRODUCTS) {
+      await setDoc(doc(db, "products", p.id), {
+        name: p.name, amharicName: p.amharicName, categoryId: p.categoryId,
+        price: p.price, oldPrice: p.oldPrice, weightKg: p.weightKg,
+        stock: p.stock, modelType: p.modelType, description: p.description || "",
+        active: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+    }
+    toast("Seeded 37 products to Firestore!");
+  } catch (e) { toast("Seed error: " + e.message); }
+}
+
+async function updateOrder(id, status, paymentStatus, trackingNote) {
+  if (state.connected && state.fb) {
+    const { db, doc, updateDoc, serverTimestamp } = state.fb;
+    try {
+      await updateDoc(doc(db, "orders", id), { status, paymentStatus, trackingNote, updatedAt: serverTimestamp() });
+      toast("Order updated to " + status);
+    } catch (e) { toast("Order update error: " + e.message); }
+  } else {
+    const o = state.orders.find(x => x.id === id);
+    if (o) { o.status = status; o.paymentStatus = paymentStatus; o.trackingNote = trackingNote; }
+    renderAll();
+    toast("Updated order (local)");
+  }
+}
+
+async function deleteOrder(o) {
+  if (!confirm("Delete order " + o.orderNumber + "?")) return;
+  if (state.connected && state.fb) {
+    const { db, doc, deleteDoc } = state.fb;
+    try { await deleteDoc(doc(db, "orders", o.id)); toast("Order deleted"); }
+    catch (e) { toast("Delete error: " + e.message); }
+  } else {
+    state.orders = state.orders.filter(x => x.id !== o.id);
+    renderAll();
+  }
+}
+
+async function deleteCustomer(c) {
+  if (!confirm("Delete customer record " + c.displayName + "?")) return;
+  const uid = c.userId || c.id;
+  if (state.connected && state.fb) {
+    const { db, doc, deleteDoc } = state.fb;
+    try { await deleteDoc(doc(db, "users", uid)); toast("Customer removed"); }
+    catch (e) { toast("Delete error: " + e.message); }
+  } else {
+    state.customers = state.customers.filter(x => (x.userId || x.id) !== uid);
+    renderAll();
+  }
+}
+
+// ---------- Firebase Live Connection ----------
+async function connectFirebase(apiKey) {
+  try {
+    const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js")
+    ]);
+    const app = initializeApp({
+      apiKey,
+      authDomain: PROJECT_ID + ".firebaseapp.com",
+      projectId: PROJECT_ID
+    });
+    const auth = authMod.getAuth(app);
+    const provider = new authMod.GoogleAuthProvider();
+    const cred = await authMod.signInWithPopup(auth, provider);
+    if (!cred.user.emailVerified) {
+      await authMod.signOut(auth);
+      return toast("Verified Google email required");
+    }
+    const db = fsMod.getFirestore(app, DATABASE_ID);
+    state.fb = { auth, authMod, db, ...fsMod };
+    state.connected = true;
+    document.getElementById("connStatus").className = "pill ok";
+    document.getElementById("connStatus").textContent = "Live Firestore Connected";
+    document.getElementById("adminUserLabel").textContent = cred.user.email;
+    document.getElementById("btnConnectFirebase").classList.add("hide");
+    document.getElementById("btnSignOut").classList.remove("hide");
+    document.getElementById("modeNotice").textContent = "Connected live to Firebase Firestore (" + DATABASE_ID + ") as " + cred.user.email + (cred.user.email === ADMIN_EMAIL ? " (Admin)." : ".");
+
+    fsMod.onSnapshot(fsMod.collection(db, "products"), snap => {
+      state.products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAll();
+    });
+    fsMod.onSnapshot(fsMod.collection(db, "orders"), snap => {
+      state.orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAll();
+    });
+    fsMod.onSnapshot(fsMod.collection(db, "users"), snap => {
+      state.customers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAll();
+    });
+    toast("Connected live to Firestore!");
+  } catch (e) {
+    toast("Firebase connection failed: " + e.message);
+  }
+}
+
+// ---------- CSV Export ----------
+function exportCsv(filename, headers, rows) {
+  const escCsv = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const csv = [headers.map(escCsv).join(","), ...rows.map(r => r.map(escCsv).join(","))].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ---------- Wire Controls ----------
+document.getElementById("btnConnectFirebase").onclick = openFirebaseConnectModal;
+document.getElementById("btnSignOut").onclick = async () => {
+  if (state.fb) await state.fb.authMod.signOut(state.fb.auth);
+  location.reload();
+};
+document.getElementById("btnAddProduct").onclick = () => openProductModal(null);
+document.getElementById("qaAddProduct").onclick = () => openProductModal(null);
+document.getElementById("btnSeedProducts").onclick = seedDefaultProducts;
+document.getElementById("qaSeedCatalog").onclick = seedDefaultProducts;
+document.getElementById("prodSearch").oninput = renderProducts;
+prodCatFilter.onchange = renderProducts;
+document.getElementById("orderSearch").oninput = renderOrders;
+orderStatusFilter.onchange = renderOrders;
+document.getElementById("custSearch").oninput = renderCustomers;
+
+const expProd = () => exportCsv("vistamaindora-products.csv", ["ID","Name","Amharic","Category","Price","OldPrice","Stock","WeightKg","Model"], state.products.map(p => [p.id,p.name,p.amharicName,p.categoryId,p.price,p.oldPrice,p.stock,p.weightKg,p.modelType]));
+const expOrd = () => exportCsv("vistamaindora-orders.csv", ["Order#","Customer","Email","Phone","Delivery","Payment","PayStatus","Total","Status","Items"], state.orders.map(o => [o.orderNumber,o.customerName,o.customerEmail,o.customerPhone,o.deliveryType,o.paymentMethod,o.paymentStatus,o.total,o.status,o.itemsSummary]));
+const expCust = () => exportCsv("vistamaindora-customers.csv", ["UID","Name","Email","Phone","Subcity","Orders","TotalSpent","Role"], state.customers.map(c => [c.userId||c.id,c.displayName,c.email,c.phone,c.defaultArea,c.orderCount,c.totalSpent,c.role]));
+document.getElementById("btnCsvProducts").onclick = expProd;
+document.getElementById("qaExportProducts").onclick = expProd;
+document.getElementById("btnCsvOrders").onclick = expOrd;
+document.getElementById("qaExportOrders").onclick = expOrd;
+document.getElementById("btnCsvCustomers").onclick = expCust;
+document.getElementById("qaExportCustomers").onclick = expCust;
+
+renderAll();
+</script>
+</body>
+</html>
