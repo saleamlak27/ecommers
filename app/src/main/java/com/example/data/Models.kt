@@ -6,7 +6,7 @@ import com.google.firebase.firestore.DocumentId
 import com.google.firebase.firestore.IgnoreExtraProperties
 import com.google.firebase.firestore.ServerTimestamp
 
-const val ADMIN_EMAIL = "sale73d9@gmail.com"
+const val ADMIN_EMAIL = "smdy12212722@gmail.com"
 
 data class StoreCategory(
     val id: String,
